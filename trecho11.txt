@@ -1,0 +1,72 @@
+omRGB(30,35,45) b.TextColor3=Color3.new(1,1,1)
+ b.Text=text b.TextScaled=true b.Font=Enum.Font.GothamBold b.Parent=parent
+ local lim=Instance.new('UITextSizeConstraint',b) lim.MaxTextSize=15
+ local corner=Instance.new('UICorner',b) corner.CornerRadius=UDim.new(0,6)
+ local stroke=Instance.new('UIStroke',b) stroke.Color=Color3.new(1,1,1) stroke.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
+ return b
+end
+local bottom=0
+for _,o in ipairs(menu:GetChildren()) do
+ if o:IsA('GuiObject') and o.Position.Y.Scale==0 and o.Size.Y.Scale==0 then
+  bottom=math.max(bottom,o.Position.Y.Offset+o.Size.Y.Offset)
+ end
+end
+local menuY=bottom+5
+menu.CanvasSize=UDim2.new(0,0,0,menuY+45)
+local tab=item(menu,'TextButton','AJUSTES',0,menuY,90,40)
+local page=Instance.new('Frame') page.Name='Extra_ajustes' page.Size=UDim2.fromOffset(190,155) page.BackgroundTransparency=1 page.Visible=false page.Parent=scroll
+local minus=item(page,'TextButton','-',0,0,45,40)
+local sizeText=item(page,'TextLabel','TAMANHO',50,0,85,40)
+local plus=item(page,'TextButton','+',140,0,45,40)
+local timer=item(page,'TextLabel','TEMPO 00:00:00',0,50,185,40)
+local note=item(page,'TextLabel','Conta desde que ativou',0,95,185,40)
+local scale=panel:FindFirstChild('AjusteEscala')
+if not scale then scale=Instance.new('UIScale') scale.Name='AjusteEscala' scale.Scale=1 scale.Parent=panel end
+local function showSize() sizeText.Text=math.floor(scale.Scale*100+0.5)..'%' end
+showSize()
+minus.MouseButton1Click:Connect(function() scale.Scale=math.clamp(math.floor((scale.Scale-0.1)*10+0.5)/10,0.6,1.5) showSize() end)
+plus.MouseButton1Click:Connect(function() scale.Scale=math.clamp(math.floor((scale.Scale+0.1)*10+0.5)/10,0.6,1.5) showSize() end)
+tab.MouseButton1Click:Connect(function()
+ for _,child in ipairs(scroll:GetChildren()) do if child:IsA('Frame') then child.Visible=false end end
+ page.Visible=true scroll.CanvasPosition=Vector2.new(0,0) scroll.CanvasSize=UDim2.fromOffset(0,155)
+end)
+local connections={}
+for _,button in ipairs(menu:GetChildren()) do
+ if button:IsA('TextButton') and button~=tab then
+  table.insert(connections,button.MouseButton1Click:Connect(function() page.Visible=false end))
+ end
+end
+local started=os.clock()
+local previous=-1
+local update=R.Heartbeat:Connect(function()
+ local n=math.floor(os.clock()-started)
+ if n==previous then return end previous=n
+ local hours=math.floor(n/3600) local minutes=math.floor((n%3600)/60) local seconds=n%60
+ timer.Text=string.format('TEMPO %02d:%02d:%02d',hours,minutes,seconds)
+end)
+g.Destroying:Connect(function()
+ update:Disconnect()
+ for _,connection in ipairs(connections) do connection:Disconnect() end
+end)
+
+end
+
+do
+local Players=game:GetService('Players')
+local RunService=game:GetService('RunService')
+local me=Players.LocalPlayer
+local gui=me:WaitForChild('PlayerGui'):FindFirstChild('AbracoBrook')
+if not gui then warn('Abra o painel primeiro') return end
+if gui:FindFirstChild('RastroColorido') then warn('Rastro ja adicionado') return end
+local fly
+for _,obj in ipairs(gui:GetDescendants()) do
+ if obj:IsA('TextButton') and obj.Text:match('^FLY:') then fly=obj break end
+end
+if not fly then warn('Aba Jogador nao encontrada') return end
+local page=fly.Parent
+local scroll=page.Parent
+local marker=Instance.new('Folder') marker.Name='RastroColorido' marker.Parent=gui
+local bottom=0
+for _,obj in ipairs(page:GetChildren()) do
+ if obj:IsA('GuiObject') and obj.Position.Y.Scale==0 and obj.Size.Y.Scale==0 then
+  bottom=math.max(bottom,obj.Position.Y.Offset+obj.Size.Y.O
