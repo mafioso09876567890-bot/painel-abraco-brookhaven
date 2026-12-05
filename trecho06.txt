@@ -1,0 +1,57 @@
+
+  local m=c:FindFirstChild(v[1],true) or c:FindFirstChild(v[2],true)
+  if m and m:IsA('Motor6D') then joints[i]=m flyMotors[m]=m.C0 end
+ end
+ flyPose=R.PreSimulation:Connect(function()
+  if not flying or me.Character~=c then return end
+  local moving=fh.MoveDirection.Magnitude>.05 or rise or fall
+  local p=moving and {{-155,0,-8},{-155,0,8},{0,0,0},{0,0,0}} or {{-70,-20,-40},{-70,20,40},{-90,0,0},{-90,0,0}}
+  for i=1,4 do
+   local m=joints[i] local v=p[i]
+   if m and m.Parent and flyMotors[m] then m.C0=flyMotors[m]*CFrame.Angles(math.rad(v[1]),math.rad(v[2]),math.rad(v[3])) end
+  end
+ end)
+ vel=Instance.new('BodyVelocity',root) vel.MaxForce=Vector3.new(1000000,1000000,1000000) vel.Velocity=Vector3.new(0,0,0)
+ gyro=Instance.new('BodyGyro',root) gyro.MaxTorque=Vector3.new(1000000,1000000,1000000) gyro.P=10000 fly.Text='FLY: LIGADO'
+ flight=R.Heartbeat:Connect(function()
+  if not root.Parent or not fh.Parent or fh.Health<=0 or me.Character~=c then stopFly() return end
+  for _,part in ipairs(c:GetDescendants()) do
+   if part:IsA('BasePart') then
+    if collisions[part]==nil then collisions[part]=part.CanCollide end
+    part.CanCollide=false
+   end
+  end
+  local speed=math.clamp(tonumber(speedBox.Text) or 50,1,300)
+  local d=fh.MoveDirection local y=(rise and 1 or 0)-(fall and 1 or 0) vel.Velocity=Vector3.new(d.X*speed,y*speed,d.Z*speed)
+  local cam=workspace.CurrentCamera if cam then local l=cam.CFrame.LookVector local flat=Vector3.new(l.X,0,l.Z) if flat.Magnitude>.01 then gyro.CFrame=CFrame.lookAt(root.Position,root.Position+flat)*CFrame.Angles((fh.MoveDirection.Magnitude>.05 or rise or fall) and math.rad(-75) or 0,0,0) end end
+ end)
+end)
+local function hold(b,fn)
+ b.InputBegan:Connect(function(i) if i.UserInputType==Enum.UserInputType.Touch or i.UserInputType==Enum.UserInputType.MouseButton1 then fn(true) end end)
+ b.InputEnded:Connect(function(i) if i.UserInputType==Enum.UserInputType.Touch or i.UserInputType==Enum.UserInputType.MouseButton1 then fn(false) end end)
+end
+hold(up,function(v) rise=v end) hold(down,function(v) fall=v end)
+g.Destroying:Connect(function() if sadTrack then pcall(function() sadTrack:Stop() sadTrack:Destroy() end) sadTrack=nil end deactivateInvisible() stopHug() stopFly() tap:Disconnect() drag:Disconnect() openDrag:Disconnect() openEnd:Disconnect() if tool then tool:Destroy() end end)
+-- Novas abas para o painel existente
+menu.CanvasSize=UDim2.fromOffset(0,360)
+local danceTab=item(menu,'TextButton','DANCAS',0,180,90,40)
+local poseTab=item(menu,'TextButton','POSES',0,225,90,40)
+local favTab=item(menu,'TextButton','FAVORITOS',0,270,90,40)
+local colorTab=item(menu,'TextButton','CORES',0,315,90,40)
+local extra={}
+for _,key in ipairs({'dance','poses','favs','colors'}) do
+ local f=Instance.new('Frame',scroll) f.Name='Extra_'..key f.Size=UDim2.fromOffset(190,280) f.BackgroundTransparency=1 f.Visible=false extra[key]=f
+end
+local oldTab=tab
+tab=function(which)
+ for _,f in pairs(extra) do f.Visible=false end
+ if extra[which] then
+  hugs.Visible=false player.Visible=false troll.Visible=false scripts.Visible=false
+  extra[which].Visible=true scroll.CanvasPosition=Vector2.new(0,0) scroll.CanvasSize=UDim2.fromOffset(0,280)
+ else oldTab(which) end
+end
+danceTab.MouseButton1Click:Connect(function() tab('dance') end)
+poseTab.MouseButton1Click:Connect(function() tab('poses') end)
+favTab.MouseButton1Click:Connect(function() tab('favs') end)
+colorTab.MouseButton1Click:Connect(function() tab('colors') end)
+local activeTrack,lying,lyin
