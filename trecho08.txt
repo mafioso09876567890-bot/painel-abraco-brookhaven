@@ -1,0 +1,81 @@
+,35,40)},{'PRETO',Color3.fromRGB(30,35,45)}}
+for i,choice in ipairs(colors) do
+ local button=item(extra.colors,'TextButton',choice[1],0,(i-1)*45,185,40)
+ button.MouseButton1Click:Connect(function()
+  for _,o in ipairs(g:GetDescendants()) do
+   if o:IsA('TextButton') or o:IsA('TextBox') or o:IsA('TextLabel') then o.BackgroundColor3=choice[2] end
+  end
+ end)
+end
+local extraReset=me.CharacterAdded:Connect(function() stopExtra() end)
+g.Destroying:Connect(function() stopExtra() extraReset:Disconnect() end)
+
+-- As quatro funcoes ficam na aba Jogador
+player.Size=UDim2.fromOffset(190,460)
+local spinBtn=item(player,'TextButton','GIRAR: DESLIGADO',0,225,185,40)
+local saveBtn=item(player,'TextButton','SALVAR LUGAR',0,270,185,40)
+local returnBtn=item(player,'TextButton','VOLTAR AO LUGAR',0,315,185,40)
+local jumpBtn=item(player,'TextButton','PULO INFINITO: OFF',0,360,185,40)
+local runBtn=item(player,'TextButton','CORRER: OFF',0,405,185,40)
+local savedPlace,spinConnection,spinOn,jumpOn,runOn,runHumanoid,oldSpeed=nil,nil,false,false,false,nil,nil
+local function currentCharacter()
+ local c=me.Character
+ return c,c and c:FindFirstChild('HumanoidRootPart'),c and c:FindFirstChildOfClass('Humanoid')
+end
+spinBtn.MouseButton1Click:Connect(function()
+ spinOn=not spinOn spinBtn.Text=spinOn and 'GIRAR: LIGADO' or 'GIRAR: DESLIGADO'
+ if spinConnection then spinConnection:Disconnect() spinConnection=nil end
+ if spinOn then spinConnection=R.Heartbeat:Connect(function(dt)
+  local _,root=currentCharacter()
+  if root then root.CFrame=root.CFrame*CFrame.Angles(0,math.rad(180)*dt,0) end
+ end) end
+end)
+saveBtn.MouseButton1Click:Connect(function()
+ local _,root=currentCharacter()
+ if not root then saveBtn.Text='SEM PERSONAGEM' return end
+ savedPlace=root.CFrame saveBtn.Text='LUGAR SALVO'
+end)
+returnBtn.MouseButton1Click:Connect(function()
+ local _,root=currentCharacter()
+ if not savedPlace then returnBtn.Text='SALVE UM LUGAR' return end
+ if not root then returnBtn.Text='SEM PERSONAGEM' return end
+ root.CFrame=savedPlace returnBtn.Text='VOLTAR AO LUGAR'
+end)
+jumpBtn.MouseButton1Click:Connect(function()
+ jumpOn=not jumpOn jumpBtn.Text=jumpOn and 'PULO INFINITO: ON' or 'PULO INFINITO: OFF'
+end)
+local jumpConnection=U.JumpRequest:Connect(function()
+ if not jumpOn then return end
+ local _,_,h=currentCharacter()
+ if h and h.Health>0 then h:ChangeState(Enum.HumanoidStateType.Jumping) end
+end)
+local function stopRunning()
+ if runHumanoid and runHumanoid.Parent and oldSpeed then runHumanoid.WalkSpeed=oldSpeed end
+ runHumanoid=nil oldSpeed=nil
+end
+runBtn.MouseButton1Click:Connect(function()
+ if runOn then runOn=false stopRunning() runBtn.Text='CORRER: OFF' return end
+ local _,_,h=currentCharacter()
+ if not h then runBtn.Text='SEM PERSONAGEM' return end
+ runHumanoid=h oldSpeed=h.WalkSpeed h.WalkSpeed=32 runOn=true runBtn.Text='CORRER: ON'
+end)
+local newCharacterConnection=me.CharacterAdded:Connect(function(c)
+ runHumanoid=nil oldSpeed=nil
+ if runOn then
+  task.spawn(function()
+   local h=c:WaitForChild('Humanoid',10)
+   if h and runOn and me.Character==c then runHumanoid=h oldSpeed=h.WalkSpeed h.WalkSpeed=32 end
+  end)
+ end
+end)
+g.Destroying:Connect(function()
+ if spinConnection then spinConnection:Disconnect() end
+ jumpConnection:Disconnect() newCharacterConnection:Disconnect() stopRunning()
+end)
+
+do
+local P=game:GetService('Players')
+local R=game:GetService('RunService')
+local me=P.LocalPlayer
+local g=me:WaitForChild('PlayerGui'):FindFirstChild('AbracoBrook')
+if not g then warn('
