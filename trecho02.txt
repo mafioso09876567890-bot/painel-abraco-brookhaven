@@ -1,0 +1,53 @@
+==Enum.UserInputType.MouseButton1 then
+  moving=true held=i start=i.Position pos=panel.Position
+  i.Changed:Connect(function() if i.UserInputState==Enum.UserInputState.End then moving=false end end)
+ end
+end)
+local drag=U.InputChanged:Connect(function(i)
+ if moving and (i==held or (held.UserInputType==Enum.UserInputType.MouseButton1 and i.UserInputType==Enum.UserInputType.MouseMovement)) then
+  local d=i.Position-start panel.Position=UDim2.new(pos.X.Scale,pos.X.Offset+d.X,pos.Y.Scale,pos.Y.Offset+d.Y)
+ end
+end)
+local menu=Instance.new('ScrollingFrame',panel)
+menu.Position=UDim2.fromOffset(0,40) menu.Size=UDim2.fromOffset(95,155) menu.BackgroundTransparency=1 menu.BorderSizePixel=0 menu.ScrollBarThickness=4 menu.ScrollingDirection=Enum.ScrollingDirection.Y menu.CanvasSize=UDim2.fromOffset(0,180)
+local a=item(menu,'TextButton','Abracos',0,0,90,40)
+local j=item(menu,'TextButton','Jogador',0,45,90,40)
+local trollButton=item(menu,'TextButton','TROLL',0,90,90,40)
+local scriptButton=item(menu,'TextButton','SCRIPT',0,135,90,40)
+local scroll=Instance.new('ScrollingFrame',panel) scroll.Position=UDim2.fromOffset(100,40) scroll.Size=UDim2.fromOffset(195,155) scroll.BackgroundTransparency=1 scroll.ScrollBarThickness=5
+local hugs=Instance.new('Frame',scroll) hugs.Size=UDim2.fromOffset(190,320) hugs.BackgroundTransparency=1
+local player=Instance.new('Frame',scroll) player.Size=UDim2.fromOffset(190,375) player.BackgroundTransparency=1 player.Visible=false
+local troll=Instance.new('Frame',scroll) troll.Size=UDim2.fromOffset(190,235) troll.BackgroundTransparency=1 troll.Visible=false
+local scripts=Instance.new('Frame',scroll) scripts.Size=UDim2.fromOffset(190,125) scripts.BackgroundTransparency=1 scripts.Visible=false
+local emote=item(scripts,'TextButton','EMOTE',0,0,185,40)
+local msg=item(scripts,'TextLabel','Toque para abrir',0,45,185,30)
+local sad=item(hugs,'TextButton','EMOTE TRISTE',0,270,185,40)
+local sadTrack
+local sadBusy=false
+sad.MouseButton1Click:Connect(function()
+ if sadBusy then return end
+ if sadTrack then pcall(function() sadTrack:Stop() sadTrack:Destroy() end) sadTrack=nil sad.Text='EMOTE TRISTE' return end
+ local character=me.Character local humanoid=character and character:FindFirstChildOfClass('Humanoid')
+ if not humanoid then sad.Text='SEM PERSONAGEM' return end
+ sadBusy=true sad.Text='CARREGANDO...'
+ local ok,objects=pcall(function() return game:GetObjects('rbxassetid://112901617622173') end)
+ local animId
+ if ok and type(objects)=='table' then
+  for _,obj in ipairs(objects) do
+   local anim=obj:IsA('Animation') and obj or obj:FindFirstChildWhichIsA('Animation',true)
+   if anim and anim.AnimationId~='' then animId=anim.AnimationId end
+   obj:Destroy()
+  end
+ end
+ if not animId or me.Character~=character then sad.Text='NAO CARREGOU' sadBusy=false return end
+ local animation=Instance.new('Animation') animation.AnimationId=animId
+ local loaded,result=pcall(function() local animator=humanoid:FindFirstChildOfClass('Animator') return animator and animator:LoadAnimation(animation) or humanoid:LoadAnimation(animation) end)
+ animation:Destroy()
+ if not loaded then sad.Text='NAO CARREGOU' sadBusy=false return end
+ sadTrack=result sadTrack.Priority=Enum.AnimationPriority.Action sadTrack.Looped=true
+ local played=pcall(function() sadTrack:Play() end)
+ if not played then sadTrack:Destroy() sadTrack=nil sad.Text='NAO CARREGOU' sadBusy=false return end
+ sad.Text='PARAR EMOTE' sadBusy=false
+end)
+local busy=false
+emote.MouseButton1Click:Connect(func
