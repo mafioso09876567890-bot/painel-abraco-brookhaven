@@ -1,0 +1,59 @@
+ffset)
+ end
+end
+local y=bottom+5
+local total=y+45
+page.Size=UDim2.fromOffset(190,math.max(page.Size.Y.Offset,total))
+local button=Instance.new('TextButton')
+button.Name='BotaoRastro' button.Position=UDim2.fromOffset(0,y) button.Size=UDim2.fromOffset(185,40)
+button.BackgroundColor3=Color3.fromRGB(30,35,45) button.TextColor3=Color3.new(1,1,1)
+button.Text='RASTRO: OFF' button.TextScaled=true button.Font=Enum.Font.GothamBold button.Parent=page
+local limit=Instance.new('UITextSizeConstraint',button) limit.MaxTextSize=15
+local corner=Instance.new('UICorner',button) corner.CornerRadius=UDim.new(0,6)
+local stroke=Instance.new('UIStroke',button) stroke.Color=Color3.new(1,1,1) stroke.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
+local enabled=false
+local trail,a0,a1,humanoid
+local function clearTrail()
+ if trail then trail:Destroy() trail=nil end
+ if a0 then a0:Destroy() a0=nil end
+ if a1 then a1:Destroy() a1=nil end
+ humanoid=nil
+end
+local function setup(character)
+ clearTrail()
+ local root=character:WaitForChild('HumanoidRootPart',10)
+ local h=character:WaitForChild('Humanoid',10)
+ if not root or not h or me.Character~=character or not gui.Parent then return end
+ humanoid=h
+ a0=Instance.new('Attachment') a0.Name='RastroTopo' a0.Position=Vector3.new(0,1,0) a0.Parent=root
+ a1=Instance.new('Attachment') a1.Name='RastroBase' a1.Position=Vector3.new(0,-1,0) a1.Parent=root
+ trail=Instance.new('Trail') trail.Name='RastroColorido' trail.Attachment0=a0 trail.Attachment1=a1
+ trail.Lifetime=0.7 trail.LightEmission=0.6 trail.FaceCamera=true trail.Enabled=false
+ trail.Color=ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(255,60,100)),ColorSequenceKeypoint.new(0.25,Color3.fromRGB(255,220,50)),ColorSequenceKeypoint.new(0.5,Color3.fromRGB(80,255,120)),ColorSequenceKeypoint.new(0.75,Color3.fromRGB(70,180,255)),ColorSequenceKeypoint.new(1,Color3.fromRGB(180,80,255))})
+ trail.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,0.1),NumberSequenceKeypoint.new(1,1)})
+ trail.Parent=root
+end
+button.MouseButton1Click:Connect(function()
+ enabled=not enabled button.Text=enabled and 'RASTRO: ON' or 'RASTRO: OFF'
+ if trail and not enabled then trail.Enabled=false end
+end)
+local heartbeat=RunService.Heartbeat:Connect(function()
+ if trail and humanoid then trail.Enabled=enabled and humanoid.Health>0 and humanoid.MoveDirection.Magnitude>0.05 end
+end)
+local changed=me.CharacterAdded:Connect(function(character) task.spawn(setup,character) end)
+if me.Character then task.spawn(setup,me.Character) end
+local function expand()
+ if page.Visible and scroll.CanvasSize.Y.Offset<total then scroll.CanvasSize=UDim2.fromOffset(0,total) end
+end
+local canvasChanged=scroll:GetPropertyChangedSignal('CanvasSize'):Connect(expand)
+local visibleChanged=page:GetPropertyChangedSignal('Visible'):Connect(expand)
+expand()
+gui.Destroying:Connect(function()
+ heartbeat:Disconnect() changed:Disconnect() canvasChanged:Disconnect() visibleChanged:Disconnect() clearTrail()
+end)
+
+end
+
+ end
+ iniciarPainel()
+end)
