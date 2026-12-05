@@ -1,0 +1,66 @@
+scendantsInstances={c} local hit=workspace:Raycast(ray.Origin,ray.Direction*3000,params)
+ if hit then r.CFrame=CFrame.new(hit.Position+Vector3.new(0,h.HipHeight+r.Size.Y/2+.2,0))*r.CFrame.Rotation end
+end)
+local flying=false local fh,root,vel,gyro,flight,previous local rise,fall=false,false
+local flyPose=nil local flyMotors={}
+local collisions={}
+local function stopFly()
+ flying=false rise=false fall=false if flight then flight:Disconnect() flight=nil end
+ if flyPose then flyPose:Disconnect() flyPose=nil end
+ for motor,old in pairs(flyMotors) do if motor.Parent then motor.C0=old end end flyMotors={}
+ if vel then vel:Destroy() vel=nil end if gyro then gyro:Destroy() gyro=nil end
+ for part,old in pairs(collisions) do if part.Parent then part.CanCollide=old end end
+ collisions={}
+ if fh and fh.Parent then fh.PlatformStand=previous end fly.Text='FLY: DESLIGADO'
+end
+local original, clone, platform, anchorConnection
+local invisible=false
+local function deactivateInvisible()
+ if not invisible then return end
+ if flying then stopFly() end
+ stopHug()
+ local destination=clone and clone.Parent and clone:GetPivot()
+ if original and original.Parent and destination then
+  original:PivotTo(destination)
+  me.Character=original
+  local h=original:FindFirstChildOfClass('Humanoid')
+  if h and workspace.CurrentCamera then workspace.CurrentCamera.CameraSubject=h end
+ end
+ if anchorConnection then anchorConnection:Disconnect() anchorConnection=nil end
+ if clone then clone:Destroy() clone=nil end
+ if platform then platform:Destroy() platform=nil end
+ original=nil invisible=false invis.Text='INVISIBLE: DESLIGADO'
+end
+invis.Text='INVISIBLE: DESLIGADO'
+invis.MouseButton1Click:Connect(function()
+ if invisible then deactivateInvisible() return end
+ if flying then stopFly() end
+ stopHug()
+ local c=me.Character local r=c and c:FindFirstChild('HumanoidRootPart')
+ local h=c and c:FindFirstChildOfClass('Humanoid')
+ if not r or not h or h.Health<=0 then invis.Text='SEM PERSONAGEM' return end
+ local oldArchivable=c.Archivable c.Archivable=true
+ local ok,copy=pcall(function() return c:Clone() end) c.Archivable=oldArchivable
+ if not ok or not copy then invis.Text='NAO FUNCIONOU' return end
+ local cr=copy:FindFirstChild('HumanoidRootPart') local ch=copy:FindFirstChildOfClass('Humanoid')
+ if not cr or not ch then copy:Destroy() invis.Text='NAO FUNCIONOU' return end
+ local loc=c:GetPivot()
+ platform=Instance.new('Part') platform.Anchored=true platform.Size=Vector3.new(200,1,200) platform.CFrame=CFrame.new(9999,9999,9999) platform.Parent=workspace
+ copy.Parent=workspace
+ c:PivotTo(platform.CFrame*CFrame.new(0,5,0)) copy:PivotTo(loc)
+ original=c clone=copy invisible=true
+ h:UnequipTools() me.Character=copy
+ if workspace.CurrentCamera then workspace.CurrentCamera.CameraSubject=ch end
+ anchorConnection=R.Heartbeat:Connect(function()
+  if invisible and original and original.Parent and r.Parent then r.CFrame=platform.CFrame*CFrame.new(0,5,0) end
+ end)
+ invis.Text='INVISIBLE: LIGADO'
+end)
+fly.MouseButton1Click:Connect(function()
+ if flying then stopFly() return end
+ local c=me.Character fh=c and c:FindFirstChildOfClass('Humanoid') root=c and c:FindFirstChild('HumanoidRootPart')
+ if not fh or not root then fly.Text='SEM PERSONAGEM' return end
+ previous=fh.PlatformStand flying=true fh.PlatformStand=true
+ local names={{'RightShoulder','Right Shoulder'},{'LeftShoulder','Left Shoulder'},{'RightElbow','Right Elbow'},{'LeftElbow','Left Elbow'}}
+ local joints={}
+ for i,v in ipairs(names) do
