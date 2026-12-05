@@ -1,0 +1,77 @@
+local Players=game:GetService('Players')
+local player=Players.LocalPlayer
+local gui=Instance.new('ScreenGui')
+gui.Name='SenhaAbracoHub'
+gui.ResetOnSpawn=false
+gui.Parent=player:WaitForChild('PlayerGui')
+local frame=Instance.new('Frame',gui)
+frame.Size=UDim2.fromOffset(260,145)
+frame.Position=UDim2.new(0.5,-130,0.5,-72)
+frame.BackgroundColor3=Color3.fromRGB(15,16,19)
+local box=Instance.new('TextBox',frame)
+box.Size=UDim2.fromOffset(220,40)
+box.Position=UDim2.fromOffset(20,20)
+box.PlaceholderText='Digite a senha'
+box.Text=''
+box.ClearTextOnFocus=false
+box.TextScaled=true
+local button=Instance.new('TextButton',frame)
+button.Size=UDim2.fromOffset(220,40)
+button.Position=UDim2.fromOffset(20,70)
+button.Text='ABRIR PAINEL'
+button.TextScaled=true
+local busy=false
+button.MouseButton1Click:Connect(function()
+ if busy then return end
+ if box.Text~='Ahdb' then button.Text='SENHA INCORRETA' return end
+ busy=true
+ gui:Destroy()
+ local function iniciarPainel()
+local P=game:GetService('Players')
+local U=game:GetService('UserInputService')
+local R=game:GetService('RunService')
+local me=P.LocalPlayer
+local pg=me:WaitForChild('PlayerGui')
+for _,n in ipairs({'AbracoBrook','TesteBrook','TesteAbasBrook','AbracoR15'}) do
+ local old=pg:FindFirstChild(n) if old then old:Destroy() end
+end
+local g=Instance.new('ScreenGui',pg) g.Name='AbracoBrook' g.ResetOnSpawn=false g.DisplayOrder=1000
+local panel=Instance.new('Frame',g) panel.Size=UDim2.fromOffset(300,200) panel.Position=UDim2.new(.5,-150,.15,0) panel.BackgroundColor3=Color3.fromRGB(15,16,19)
+local function style(o)
+ local c=Instance.new('UICorner',o) c.CornerRadius=UDim.new(0,6)
+ local s=Instance.new('UIStroke',o) s.Color=Color3.new(1,1,1) s.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
+end
+style(panel)
+local function item(parent,typ,text,x,y,w,h)
+ local b=Instance.new(typ,parent) b.Position=UDim2.fromOffset(x,y) b.Size=UDim2.fromOffset(w,h) b.BackgroundColor3=Color3.fromRGB(30,35,45) b.TextColor3=Color3.new(1,1,1) b.Text=text b.TextScaled=true b.Font=Enum.Font.GothamBold
+ local lim=Instance.new('UITextSizeConstraint',b) lim.MaxTextSize=16 style(b) return b
+end
+local title=item(panel,'TextLabel','ABRACO HUB',0,0,255,35)
+local close=item(panel,'TextButton','-',255,0,45,35)
+local open=item(g,'TextButton','ABRIR',5,90,75,38) open.Visible=false
+close.MouseButton1Click:Connect(function() panel.Visible=false open.Visible=true end)
+local openInput, openStart, openPos, openMoved
+open.InputBegan:Connect(function(i)
+ if openInput then return end
+ if i.UserInputType==Enum.UserInputType.Touch or i.UserInputType==Enum.UserInputType.MouseButton1 then
+  openInput=i openStart=i.Position openPos=open.Position openMoved=false
+ end
+end)
+local openDrag=U.InputChanged:Connect(function(i)
+ if not openInput then return end
+ local mouse=openInput.UserInputType==Enum.UserInputType.MouseButton1 and i.UserInputType==Enum.UserInputType.MouseMovement
+ if i==openInput or mouse then
+  local delta=i.Position-openStart
+  if delta.Magnitude>8 then openMoved=true end
+  if openMoved then open.Position=UDim2.new(openPos.X.Scale,openPos.X.Offset+delta.X,openPos.Y.Scale,openPos.Y.Offset+delta.Y) end
+ end
+end)
+local openEnd=U.InputEnded:Connect(function(i)
+ if i~=openInput then return end
+ if not openMoved and open.Visible then panel.Visible=true open.Visible=false end
+ openInput=nil
+end)
+title.Active=true
+local moving,start,pos,held=false,nil,nil,nil
+title.InputBegan:Connect(function(i)
+ if i.UserInputType==Enum.UserInputType.Touch or i.UserInputType
