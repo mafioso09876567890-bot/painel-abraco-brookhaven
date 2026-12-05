@@ -1,0 +1,72 @@
+gHumanoid,lyingRoot,lyingPrevious
+local function stopExtra()
+ if activeTrack then pcall(function() activeTrack:Stop() activeTrack:Destroy() end) activeTrack=nil end
+ if lying then lying:Disconnect() lying=nil end
+ if lyingHumanoid and lyingHumanoid.Parent then lyingHumanoid.PlatformStand=lyingPrevious or false end
+ lyingHumanoid=nil lyingRoot=nil
+end
+local function playDance(id)
+ stopExtra()
+ local c=me.Character local h=c and c:FindFirstChildOfClass('Humanoid')
+ if not h then return end
+ h.Sit=false
+ local anim=Instance.new('Animation') anim.AnimationId='rbxassetid://'..id
+ local ok,t=pcall(function() local animator=h:FindFirstChildOfClass('Animator') return animator and animator:LoadAnimation(anim) or h:LoadAnimation(anim) end)
+ anim:Destroy()
+ if ok and t then activeTrack=t t.Priority=Enum.AnimationPriority.Action t.Looped=true pcall(function() t:Play() end) end
+end
+local function sitPose()
+ stopExtra()
+ local h=me.Character and me.Character:FindFirstChildOfClass('Humanoid')
+ if h then h.Sit=true end
+end
+local function liePose()
+ stopExtra()
+ local c=me.Character local h=c and c:FindFirstChildOfClass('Humanoid') local rootPart=c and c:FindFirstChild('HumanoidRootPart')
+ if not h or not rootPart then return end
+ h.Sit=false lyingHumanoid=h lyingRoot=rootPart lyingPrevious=h.PlatformStand h.PlatformStand=true
+ local direction=rootPart.CFrame.LookVector local flat=Vector3.new(direction.X,0,direction.Z)
+ if flat.Magnitude<.01 then flat=Vector3.new(0,0,-1) end
+ local orientation=CFrame.lookAt(Vector3.new(),flat)*CFrame.Angles(math.rad(90),0,0)
+ lying=R.Heartbeat:Connect(function()
+  if me.Character~=c or not rootPart.Parent or h.Health<=0 then stopExtra() return end
+  rootPart.CFrame=CFrame.new(rootPart.Position)*orientation
+ end)
+end
+local definitions={
+ {key='Danca 1',id='507771019',page='dance'},
+ {key='Danca 2',id='507776043',page='dance'},
+ {key='Danca 3',id='507777268',page='dance'},
+ {key='Sentar',page='poses',action=sitPose},
+ {key='Deitar',page='poses',action=liePose}
+}
+local favorites={}
+local function activate(d) if d.action then d.action() else playDance(d.id) end end
+local refreshFavorites
+for index,d in ipairs(definitions) do
+ local row=d.page=='dance' and index-1 or index-4
+ local play=item(extra[d.page],'TextButton',d.key:upper(),0,row*45,135,40)
+ local star=item(extra[d.page],'TextButton','☆',140,row*45,45,40)
+ play.MouseButton1Click:Connect(function() activate(d) end)
+ star.MouseButton1Click:Connect(function() favorites[d.key]=not favorites[d.key] star.Text=favorites[d.key] and '★' or '☆' refreshFavorites() end)
+end
+local function stopButton(page,y)
+ local b=item(extra[page],'TextButton','PARAR',0,y,185,40)
+ b.MouseButton1Click:Connect(function() stopExtra() local h=me.Character and me.Character:FindFirstChildOfClass('Humanoid') if h then h.Sit=false end end)
+end
+stopButton('dance',135) stopButton('poses',90)
+refreshFavorites=function()
+ local page=extra.favs
+ for _,child in ipairs(page:GetChildren()) do child:Destroy() end
+ local n=0
+ for _,d in ipairs(definitions) do
+  if favorites[d.key] then
+   local b=item(page,'TextButton',d.key:upper(),0,n*45,185,40)
+   b.MouseButton1Click:Connect(function() activate(d) end) n=n+1
+  end
+ end
+ if n==0 then item(page,'TextLabel','Toque na estrela para salvar',0,0,185,55) end
+ stopButton('favs',n==0 and 60 or n*45)
+end
+refreshFavorites()
+local colors={{'AZUL',Color3.fromRGB(30,55,95)},{'ROXO',Color3.fromRGB(75,40,100)},{'VERDE',Color3.fromRGB(30,80,65)},{'VERMELHO',Color3.fromRGB(100
