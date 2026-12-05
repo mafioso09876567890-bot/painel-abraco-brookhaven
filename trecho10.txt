@@ -1,0 +1,90 @@
+stance.new('TextButton')
+ b.Position=UDim2.fromOffset(0,y) b.Size=UDim2.fromOffset(185,40)
+ b.BackgroundColor3=Color3.fromRGB(30,35,45) b.TextColor3=Color3.new(1,1,1)
+ b.Text=text b.TextScaled=true b.Font=Enum.Font.GothamBold b.Parent=colors
+ local limit=Instance.new('UITextSizeConstraint',b) limit.MaxTextSize=15
+ local corner=Instance.new('UICorner',b) corner.CornerRadius=UDim.new(0,6)
+ local stroke=Instance.new('UIStroke',b) stroke.Color=Color3.new(1,1,1) stroke.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
+ return b
+end
+colors.Size=UDim2.fromOffset(190,320)
+local transparentButton=button('TRANSPARENTE: OFF',225)
+local rainbowButton=button('ARCO-IRIS: OFF',270)
+local transparent,rainbow=false,false
+local originalTransparency,originalColors={},{}
+local function objects()
+ local list=panel:GetDescendants()
+ table.insert(list,panel)
+ return list
+end
+transparentButton.MouseButton1Click:Connect(function()
+ transparent=not transparent
+ transparentButton.Text=transparent and 'TRANSPARENTE: ON' or 'TRANSPARENTE: OFF'
+ if transparent then
+  for _,o in ipairs(objects()) do
+   if o:IsA('GuiObject') and o.BackgroundTransparency<1 then
+    originalTransparency[o]=o.BackgroundTransparency
+    o.BackgroundTransparency=math.max(o.BackgroundTransparency,0.5)
+   end
+  end
+ else
+  for o,value in pairs(originalTransparency) do
+   if o.Parent then o.BackgroundTransparency=value end
+  end
+  originalTransparency={}
+ end
+end)
+rainbowButton.MouseButton1Click:Connect(function()
+ rainbow=not rainbow
+ rainbowButton.Text=rainbow and 'ARCO-IRIS: ON' or 'ARCO-IRIS: OFF'
+ if rainbow then
+  for _,o in ipairs(objects()) do
+   if o:IsA('GuiObject') and o.BackgroundTransparency<1 then originalColors[o]=o.BackgroundColor3 end
+  end
+ else
+  for o,value in pairs(originalColors) do if o.Parent then o.BackgroundColor3=value end end
+  originalColors={}
+ end
+end)
+local elapsed=0
+local tickConnection=R.Heartbeat:Connect(function(dt)
+ if not rainbow then return end
+ elapsed=elapsed+dt
+ if elapsed<0.1 then return end
+ elapsed=0
+ local color=Color3.fromHSV((os.clock()*0.12)%1,0.7,0.8)
+ for o in pairs(originalColors) do if o.Parent then o.BackgroundColor3=color end end
+end)
+local function expand()
+ if colors.Visible and scroll.CanvasSize.Y.Offset<320 then scroll.CanvasSize=UDim2.fromOffset(0,320) end
+end
+local sizeConnection=scroll:GetPropertyChangedSignal('CanvasSize'):Connect(expand)
+local visibleConnection=colors:GetPropertyChangedSignal('Visible'):Connect(expand)
+expand()
+g.Destroying:Connect(function() tickConnection:Disconnect() sizeConnection:Disconnect() visibleConnection:Disconnect() end)
+
+end
+
+do
+local P=game:GetService('Players')
+local R=game:GetService('RunService')
+local me=P.LocalPlayer
+local g=me:WaitForChild('PlayerGui'):FindFirstChild('AbracoBrook')
+if not g then warn('Abra o painel primeiro') return end
+if g:FindFirstChild('AjustesTempo') then warn('Funcoes ja adicionadas') return end
+local fly,abracos
+for _,o in ipairs(g:GetDescendants()) do
+ if o:IsA('TextButton') then
+  if o.Text:match('^FLY:') then fly=o end
+  if o.Text=='Abracos' then abracos=o end
+ end
+end
+if not fly or not abracos then warn('Painel compativel nao encontrado') return end
+local scroll=fly.Parent.Parent
+local panel=scroll.Parent
+local menu=abracos.Parent
+local marker=Instance.new('Folder') marker.Name='AjustesTempo' marker.Parent=g
+local function item(parent,kind,text,x,y,w,h)
+ local b=Instance.new(kind)
+ b.Position=UDim2.fromOffset(x,y) b.Size=UDim2.fromOffset(w,h)
+ b.BackgroundColor3=Color3.fr
