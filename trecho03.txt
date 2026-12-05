@@ -1,0 +1,54 @@
+tion()
+ if busy then return end
+ busy=true msg.Text='Abrindo...'
+ local ok,err=pcall(function()
+  local gui=game:GetService('CoreGui'):FindFirstChild('GazeEmoteGUI')
+  if gui then gui.Enabled=true else
+   loadstring(game:HttpGet('https://raw.githubusercontent.com/Gazer-Ha/Gaze-stuff/refs/heads/main/Gaze%20emote'))()
+  end
+ end)
+ msg.Text=ok and 'Aberto' or 'Erro ao abrir'
+ if not ok then warn('Emote: '..tostring(err)) end
+ busy=false
+end)
+local front=item(hugs,'TextButton','ABRACO FRENTE',0,0,185,40)
+local back=item(hugs,'TextButton','TRAS NORMAL',0,45,185,40)
+local waist=item(hugs,'TextButton','ABRACO NOVO',0,90,185,40)
+local minus=item(hugs,'TextButton','POSE -',0,135,90,40)
+local plus=item(hugs,'TextButton','POSE +',95,135,90,40)
+local fix=item(hugs,'TextButton','FIXAR POSE',0,180,185,40)
+local tpTool=item(hugs,'TextButton','PEGAR TP TOOL',0,225,185,40)
+local name=item(player,'TextBox','',0,0,185,40) name.PlaceholderText='Nome do jogador' name.ClearTextOnFocus=false
+local tp=item(player,'TextButton','TP PLAYER',0,45,185,40)
+local view=item(player,'TextButton','VIEW',0,90,185,40)
+local info=item(player,'TextLabel','Digite o nome',0,135,185,40)
+local fly=item(player,'TextButton','FLY: DESLIGADO',0,180,185,40)
+local up=item(player,'TextButton','SUBIR',0,225,90,40)
+local down=item(player,'TextButton','DESCER',95,225,90,40)
+local speedLabel=item(player,'TextLabel','VELOCIDADE',0,270,115,40)
+local speedBox=item(player,'TextBox','50',120,270,65,40) speedBox.ClearTextOnFocus=false speedBox.PlaceholderText='50'
+local reset=item(player,'TextButton','RESET PLAYER',0,315,185,40)
+local invis=item(player,'TextButton','INVISIBLE',0,180,185,40)
+local invisibleBusy=false
+name.Parent=troll tp.Parent=troll view.Parent=troll info.Parent=troll
+fly.Position=UDim2.fromOffset(0,0) up.Position=UDim2.fromOffset(0,45) down.Position=UDim2.fromOffset(95,45) speedLabel.Position=UDim2.fromOffset(0,90) speedBox.Position=UDim2.fromOffset(120,90) reset.Position=UDim2.fromOffset(0,135)
+reset.MouseButton1Click:Connect(function() local h=me.Character and me.Character:FindFirstChildOfClass('Humanoid') if h then h.Health=0 end end)
+local function tab(which) hugs.Visible=which=='hug' player.Visible=which=='player' troll.Visible=which=='troll' scripts.Visible=which=='scripts' scroll.CanvasPosition=Vector2.new(0,0) scroll.CanvasSize=UDim2.fromOffset(0,which=='hug' and 325 or (which=='troll' and 235 or (which=='player' and 460 or 230))) end
+a.MouseButton1Click:Connect(function() tab('hug') end)
+j.MouseButton1Click:Connect(function() tab('player') end)
+trollButton.MouseButton1Click:Connect(function() tab('troll') end)
+scriptButton.MouseButton1Click:Connect(function() tab('scripts') end) tab('hug')
+local mode,move,pose,track
+local function stopHug()
+ if move then move:Disconnect() move=nil end if pose then pose:Disconnect() pose=nil end
+ if track then pcall(function() track:Stop() end) track=nil end
+ mode=nil front.Text='ABRACO FRENTE' back.Text='TRAS NORMAL' waist.Text='ABRACO NOVO'
+end
+local function hug(kind)
+ if mode==kind then stopHug() return end stopHug()
+ local c=me.Character local h=c and c:FindFirstChildOfClass('Humanoid') local root=c and c:FindFirstChild('HumanoidRootPart')
+ local btn=kind=='front' and front or (kind=='waist' and waist or back)
+ if not h or not root or h.RigType~=Enum.HumanoidRigType.R15 then btn.Text='PRECISA R15' return end
+ local target,dist=nil,math.huge
+ for _,p in ipairs(P:GetPlayers()) do
+  local r=p~=me and p.Character and p.Character:FindFi
