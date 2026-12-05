@@ -1,0 +1,44 @@
+rstChild('HumanoidRootPart')
+  if r then local d=(root.Position-r.Position).Magnitude if d<dist then target=p dist=d end end
+ end
+ if not target then btn.Text='SEM JOGADOR' return end
+ local anim=Instance.new('Animation') anim.AnimationId=kind=='waist' and 'rbxassetid://125491951751014' or 'rbxassetid://100841599606623'
+ local ok,t=pcall(function() return h:LoadAnimation(anim) end)
+ if ok then track=t track.Looped=kind~='front' pcall(function() track:Play() end)
+ end
+ mode=kind btn.Text='PARAR'
+ move=R.Heartbeat:Connect(function()
+  local r=target.Character and target.Character:FindFirstChild('HumanoidRootPart')
+  if not root.Parent or not r then stopHug() return end
+  if kind=='front' or kind=='waist' then root.CFrame=r.CFrame*CFrame.new(0,0,-.9)*CFrame.Angles(0,math.pi,0) else root.CFrame=r.CFrame*CFrame.new(0,0,.9) end
+ end)
+end
+front.MouseButton1Click:Connect(function() hug('front') end)
+back.MouseButton1Click:Connect(function() hug('back') end)
+waist.MouseButton1Click:Connect(function() hug('waist') end)
+fix.MouseButton1Click:Connect(function() if track then pcall(function() track:AdjustSpeed(0) end) end end)
+local function step(d) if track then pcall(function() track:AdjustSpeed(0) track.TimePosition=math.clamp(track.TimePosition+d,0,math.max(0,track.Length-.02)) end) end end
+minus.MouseButton1Click:Connect(function() step(-.2) end) plus.MouseButton1Click:Connect(function() step(.2) end)
+local function findPlayer()
+ local q=name.Text:lower():match('^%s*(.-)%s*$') if q=='' then info.Text='Digite o nome' return end
+ local found,count=nil,0
+ for _,p in ipairs(P:GetPlayers()) do if p~=me then
+  local n=p.Name:lower() local d=p.DisplayName:lower() if n==q then return p end
+  if n:sub(1,#q)==q or d:sub(1,#q)==q then found=p count=count+1 end
+ end end
+ if count==1 then return found end info.Text=count>1 and 'Digite mais letras' or 'Nao encontrado'
+end
+tp.MouseButton1Click:Connect(function() local p=findPlayer() if not p then return end local r=me.Character and me.Character:FindFirstChild('HumanoidRootPart') local t=p.Character and p.Character:FindFirstChild('HumanoidRootPart') if r and t then r.CFrame=t.CFrame*CFrame.new(3,0,0) info.Text='TP: '..p.Name else info.Text='Sem personagem' end end)
+local viewing=false
+view.MouseButton1Click:Connect(function()
+ local cam=workspace.CurrentCamera
+ if viewing then local h=me.Character and me.Character:FindFirstChildOfClass('Humanoid') if cam and h then cam.CameraSubject=h end viewing=false view.Text='VIEW' return end
+ local p=findPlayer() if not p then return end local h=p.Character and p.Character:FindFirstChildOfClass('Humanoid')
+ if cam and h then cam.CameraSubject=h viewing=true view.Text='SAIR VIEW' info.Text='Vendo: '..p.Name else info.Text='Sem personagem' end
+end)
+local tool
+tpTool.MouseButton1Click:Connect(function() if tool and tool.Parent then return end local bag=me:FindFirstChildOfClass('Backpack') if not bag then return end tool=Instance.new('Tool') tool.Name='TP Tool' tool.RequiresHandle=false tool.Parent=bag end)
+local tap=U.TouchTapInWorld:Connect(function(pos,processed)
+ if processed or not tool or tool.Parent~=me.Character then return end
+ local c=me.Character local r=c and c:FindFirstChild('HumanoidRootPart') local h=c and c:FindFirstChildOfClass('Humanoid') local cam=workspace.CurrentCamera if not r or not h or not cam then return end
+ local ray=cam:ViewportPointToRay(pos.X,pos.Y) local params=RaycastParams.new() params.FilterType=Enum.RaycastFilterType.Exclude params.FilterDe
