@@ -1,0 +1,82 @@
+Execute o painel primeiro') return end
+if g:FindFirstChild('VelocidadeLugares') then warn('Funcoes ja adicionadas') return end
+local fly
+for _,o in ipairs(g:GetDescendants()) do
+ if o:IsA('TextButton') and o.Text:match('^FLY:') then fly=o break end
+end
+if not fly then warn('Aba Jogador nao encontrada') return end
+local player=fly.Parent
+local scroll=player.Parent
+local marker=Instance.new('Folder') marker.Name='VelocidadeLugares' marker.Parent=g
+-- Identifica o fim dos controles ja existentes para nao cobrir nenhum botao.
+local bottom=0
+for _,o in ipairs(player:GetChildren()) do
+ if o:IsA('GuiObject') and o.Position.Y.Scale==0 and o.Size.Y.Scale==0 then
+  bottom=math.max(bottom,o.Position.Y.Offset+o.Size.Y.Offset)
+ end
+end
+local start=bottom+5
+local total=start+185
+player.Size=UDim2.fromOffset(190,total)
+local function item(kind,text,x,y,w)
+ local b=Instance.new(kind)
+ b.Position=UDim2.fromOffset(x,y) b.Size=UDim2.fromOffset(w,40)
+ b.BackgroundColor3=Color3.fromRGB(30,35,45) b.TextColor3=Color3.new(1,1,1)
+ b.Text=text b.TextScaled=true b.Font=Enum.Font.GothamBold b.Parent=player
+ local lim=Instance.new('UITextSizeConstraint',b) lim.MaxTextSize=15
+ local corner=Instance.new('UICorner',b) corner.CornerRadius=UDim.new(0,6)
+ local stroke=Instance.new('UIStroke',b) stroke.Color=Color3.new(1,1,1) stroke.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
+ return b
+end
+local speed=item('TextBox','',0,start,90)
+speed.PlaceholderText='Velocidade' speed.ClearTextOnFocus=false
+local apply=item('TextButton','AJUSTAR',95,start,90)
+apply.MouseButton1Click:Connect(function()
+ local h=me.Character and me.Character:FindFirstChildOfClass('Humanoid')
+ local n=tonumber(speed.Text)
+ if not h then apply.Text='SEM AVATAR' return end
+ if not n then apply.Text='DIGITE NUMERO' return end
+ n=math.clamp(n,1,200) h.WalkSpeed=n speed.Text=tostring(n) apply.Text='APLICADO'
+end)
+local saved={}
+for i=1,3 do
+ local save=item('TextButton','SALVAR '..i,0,start+i*45,90)
+ local go=item('TextButton','VOLTAR '..i,95,start+i*45,90)
+ save.MouseButton1Click:Connect(function()
+  local c=me.Character local root=c and c:FindFirstChild('HumanoidRootPart')
+  if not root then save.Text='SEM AVATAR' return end
+  saved[i]=root.CFrame save.Text='SALVO '..i
+ end)
+ go.MouseButton1Click:Connect(function()
+  local c=me.Character local root=c and c:FindFirstChild('HumanoidRootPart')
+  if not saved[i] then go.Text='SALVE '..i return end
+  if not root then go.Text='SEM AVATAR' return end
+  root.CFrame=saved[i] go.Text='VOLTAR '..i
+ end)
+end
+local function expand()
+ if player.Visible and scroll.CanvasSize.Y.Offset<total then
+  scroll.CanvasSize=UDim2.new(0,0,0,total)
+ end
+end
+local sizeConn=scroll:GetPropertyChangedSignal('CanvasSize'):Connect(expand)
+local visibleConn=player:GetPropertyChangedSignal('Visible'):Connect(expand)
+expand()
+g.Destroying:Connect(function() sizeConn:Disconnect() visibleConn:Disconnect() end)
+
+end
+
+do
+local P=game:GetService('Players')
+local R=game:GetService('RunService')
+local me=P.LocalPlayer
+local g=me:WaitForChild('PlayerGui'):FindFirstChild('AbracoBrook')
+if not g then warn('Abra o painel primeiro') return end
+if g:FindFirstChild('CoresExtras') then warn('Funcoes ja adicionadas') return end
+local colors=g:FindFirstChild('Extra_colors',true)
+if not colors then warn('Aba CORES nao encontrada') return end
+local scroll=colors.Parent
+local panel=scroll.Parent
+local marker=Instance.new('Folder') marker.Name='CoresExtras' marker.Parent=g
+local function button(text,y)
+ local b=In
