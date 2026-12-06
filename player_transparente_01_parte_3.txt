@@ -1,0 +1,136 @@
+oot
+            flyVelocity = velocity
+            flyRoot = root
+        end
+    end
+
+    flyButton.Text = flyEnabled and "FLY: ON" or "FLY: OFF"
+end
+
+local function setSwimEnabled(enabled)
+    swimEnabled = enabled
+    if swimForce then
+        swimForce:Destroy()
+        swimForce = nil
+    end
+    swimButton.Text = swimEnabled and "SWIM: ON" or "SWIM: OFF"
+end
+
+local function inputBegan(button, targetInputs, input)
+    -- Só acompanha toque e clique; o evento Activated não é usado nos botões de segurar.
+    if input.UserInputType == Enum.UserInputType.Touch
+        or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        targetInputs[input] = true
+    end
+end
+
+local function inputEnded(targetInputs, input)
+    targetInputs[input] = nil
+end
+
+conectar(flyButton.Activated:Connect(function()
+    if not flyEnabled and swimEnabled then setSwimEnabled(false) end
+    setFlyEnabled(not flyEnabled)
+end))
+
+conectar(swimButton.Activated:Connect(function()
+    if not swimEnabled and flyEnabled then setFlyEnabled(false) end
+    if swimEnabled then local _, h = getCharacterParts() if h then h:ChangeState(Enum.HumanoidStateType.Running) end end
+    setSwimEnabled(not swimEnabled)
+end))
+
+conectar(upButton.InputBegan:Connect(function(input)
+    inputBegan(upButton, upInputs, input)
+end))
+conectar(downButton.InputBegan:Connect(function(input)
+    inputBegan(downButton, downInputs, input)
+end))
+
+-- InputEnded global também libera o controle se o dedo sair do botão antes de soltar.
+conectar(UserInputService.InputEnded:Connect(function(input)
+    inputEnded(upInputs, input)
+    inputEnded(downInputs, input)
+end))
+
+local function clearModes()
+    setFlyEnabled(false)
+    setSwimEnabled(false)
+end
+
+conectar(player.CharacterAdded:Connect(function()
+    -- Os modos desligam no respawn; não deixam forças presas ao personagem antigo.
+    clearModes()
+end))
+
+conectar(gui.Destroying:Connect(function()
+    clearModes()
+end))
+
+conectar(RunService.Heartbeat:Connect(function()
+    if flyEnabled then
+        local _, humanoid, root = getCharacterParts()
+        if not humanoid or not root or root ~= flyRoot or not flyVelocity then
+            setFlyEnabled(false)
+        else
+            local vertical = 0
+            if next(upInputs) ~= nil then
+                vertical = vertical + 1
+            end
+            if next(downInputs) ~= nil then
+                vertical = vertical - 1
+            end
+            local horizontal = humanoid.MoveDirection * 48
+            flyVelocity.Velocity = Vector3.new(horizontal.X, vertical * 36, horizontal.Z)
+        end
+    end
+
+    if swimEnabled then
+        local _, humanoid, root = getCharacterParts()
+        if not humanoid or not root then
+            if swimForce then
+                swimForce:Destroy()
+                swimForce = nil
+            end
+        else
+            if humanoid:GetState() ~= Enum.HumanoidStateType.Swimming then humanoid:ChangeState(Enum.HumanoidStateType.Swimming) end
+            if not swimForce or swimForce.Parent ~= root then
+                if swimForce then
+                    swimForce:Destroy()
+                end
+                swimForce = Instance.new("BodyForce")
+                swimForce.Name = "LocalSwimBuoyancy"
+                swimForce.Parent = root
+            end
+            -- Flutuabilidade aplicada apenas ao personagem local, somente no estado Swimming.
+            swimForce.Force = Vector3.new(0, root.AssemblyMass * Workspace.Gravity * 0.8, 0)
+        end
+    end
+end))
+
+end
+
+do
+-- Trecho isolado: invisibilidade apenas visual/local no cliente.
+-- Depende das variáveis já existentes: player, gui, scroll, botao(texto, altura), conectar(conexao).
+-- `player` (o Frame da interface) é fornecido pelo painel; obtém-se o jogador local pelo serviço.
+
+local PlayersLocal = game:GetService("Players")
+local jogadorLocal = PlayersLocal.LocalPlayer
+local nomeControle = "__InvisibilidadeLocalCleanup"
+
+-- Se o trecho for executado de novo, encerra a instância anterior e restaura o estado.
+local controleAnterior = gui:FindFirstChild(nomeControle)
+if controleAnterior then
+    local eventoAnterior = controleAnterior:FindFirstChild("Encerrar")
+    if eventoAnterior and eventoAnterior:IsA("BindableEvent") then
+        eventoAnterior:Fire()
+    end
+    controleAnterior:Destroy()
+end
+
+local controle = Instance.new("Folder")
+controle.Name = nomeControle
+controle.Parent = gui
+local eventoEncerrar = Instance.new("BindableEvent")
+eventoEncerrar.Name = "Encerrar"
+eventoE
