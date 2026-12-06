@@ -1,0 +1,157 @@
+anupBinding:Destroy()
+end
+end
+cleanupBinding.OnInvoke = function()
+cleanup()
+return true
+end
+track(gui.Destroying:Connect(cleanup))
+end
+do
+local UserInputService = game:GetService("UserInputService")
+local SPEED = 50 -- valor padrão do CFspeed no Infinite Yield
+local toggleButton = botaoTroll("CFLY: OFF")
+local upButton = botaoTroll("SUBIR")
+local downButton = botaoTroll("DESCER")
+local enabled = false
+local ended = false
+local activeCharacter = nil
+local activeHumanoid = nil
+local activeHead = nil
+local originalPlatformStand = nil
+local originalAnchored = nil
+local upInputs = {}
+local downInputs = {}
+local localConnections = {}
+local function track(connection)
+table.insert(localConnections, connection)
+conectar(connection)
+return connection
+end
+local function setButtonState()
+if toggleButton and toggleButton.Parent then
+toggleButton.Text = enabled and "CFLY: ON" or "CFLY: OFF"
+end
+end
+local function restoreCharacter()
+if activeHead and activeHead.Parent and originalAnchored ~= nil then
+pcall(function()
+activeHead.Anchored = originalAnchored
+end)
+end
+if activeHumanoid and activeHumanoid.Parent and originalPlatformStand ~= nil then
+pcall(function()
+activeHumanoid.PlatformStand = originalPlatformStand
+end)
+end
+activeCharacter = nil
+activeHumanoid = nil
+activeHead = nil
+originalPlatformStand = nil
+originalAnchored = nil
+end
+local function disable()
+enabled = false
+upInputs = {}
+downInputs = {}
+restoreCharacter()
+setButtonState()
+end
+local function enable()
+local character = player.Character
+local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+local head = character and character:FindFirstChild("Head")
+if not character or not humanoid or not head or not head:IsA("BasePart") then
+enabled = false
+setButtonState()
+return
+end
+activeCharacter = character
+activeHumanoid = humanoid
+activeHead = head
+originalPlatformStand = humanoid.PlatformStand
+originalAnchored = head.Anchored
+humanoid.PlatformStand = true
+head.Anchored = true
+enabled = true
+setButtonState()
+end
+local function toggle()
+if enabled then
+disable()
+else
+enable()
+end
+end
+local function holdStart(input, state)
+if input.UserInputType == Enum.UserInputType.Touch
+or input.UserInputType == Enum.UserInputType.MouseButton1 then
+state[input] = true
+end
+end
+local function releaseInput(input)
+upInputs[input] = nil
+downInputs[input] = nil
+end
+track(toggleButton.Activated:Connect(toggle))
+track(upButton.InputBegan:Connect(function(input)
+holdStart(input, upInputs)
+end))
+track(downButton.InputBegan:Connect(function(input)
+holdStart(input, downInputs)
+end))
+track(UserInputService.InputEnded:Connect(releaseInput))
+track(Run.Heartbeat:Connect(function(deltaTime)
+if not enabled then
+return
+end
+if not player.Character or player.Character ~= activeCharacter
+or not activeHumanoid or not activeHumanoid.Parent
+or not activeHead or not activeHead.Parent then
+disable()
+return
+end
+local camera = workspace.CurrentCamera
+if not camera then
+return
+end
+local vertical = 0
+if next(upInputs) ~= nil then vertical = vertical + 1 end
+if next(downInputs) ~= nil then vertical = vertical - 1 end
+local moveDirection = activeHumanoid.MoveDirection * (SPEED * deltaTime)
+local headCFrame = activeHead.CFrame
+local cameraCFrame = camera.CFrame
+local cameraOffset = headCFrame:ToObjectSpace(cameraCFrame).Position
+cameraCFrame = cameraCFrame * CFrame.new(-cameraOffset.X, -cameraOffset.Y, -cameraOffset.Z + 1)
+local cameraPosition = cameraCFrame.Position
+local headPosition = headCFrame.Position
+local objectSpaceVelocity = CFrame.new(
+cameraPosition,
+Vector3.new(headPosition.X, cameraPosition.Y, headPosition.Z)
+):VectorToObjectSpace(moveDirection)
+local newPosition = headPosition + Vector3.new(0, vertical * SPEED * deltaTime, 0)
+activeHead.CFrame = CFrame.new(newPosition)
+* (cameraCFrame - cameraPosition)
+* CFrame.new(objectSpaceVelocity)
+end))
+track(player.CharacterAdded:Connect(function()
+disable()
+end))
+track(gui.Destroying:Connect(function()
+if ended then return end
+ended = true
+disable()
+for _, connection in ipairs(localConnections) do
+pcall(function() connection:Disconnect() end)
+end
+table.clear(localConnections)
+end))
+end
+conectar(gui.Destroying:Connect(function()
+removerTP()
+if forcaGravidade then forcaGravidade:Destroy() forcaGravidade = nil end
+for h, original in pairs(speedOriginal) do
+if h.Parent and h.WalkSpeed == speedAtiva then h.WalkSpeed = original end
+end
+for _, c in ipairs(conexoes) do pcall(function() c:Disconnect() end) end
+end))
