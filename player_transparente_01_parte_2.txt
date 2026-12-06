@@ -1,0 +1,124 @@
+criar("Frame", scroll, UDim2.new(1, -8, 0, 32), UDim2.fromOffset(0, 0), Color3.fromRGB(48, 50, 56))
+    linhaCampo.LayoutOrder = nextOrder
+    linhaCampo.BackgroundTransparency = 0.28
+    cantos(linhaCampo, 5)
+    local label = criar("TextLabel", linhaCampo, UDim2.new(0.52, 0, 1, 0), UDim2.fromOffset(7, 0), Color3.new())
+    label.BackgroundTransparency = 1
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    texto(label, rotulo, 12)
+    local box = criar("TextBox", linhaCampo, UDim2.new(0.43, -4, 1, -8), UDim2.new(0.57, 0, 0, 4), Color3.fromRGB(26, 28, 33))
+    box.BackgroundTransparency = 0.15
+    box.ClearTextOnFocus = false
+    texto(box, tostring(valor), 12)
+    cantos(box, 4)
+    return box
+end
+local speedBox = campo("SPEED", 16)
+local speedBotao = botao("APLICAR SPEED")
+local gravBox = campo("GRAVIDADE", 196.2)
+local gravBotao = botao("APLICAR GRAVIDADE")
+local speedAtiva, gravAtiva = nil, nil
+local speedOriginal = {}
+local forcaGravidade = nil
+local function humanoid()
+    local char = player.Character
+    return char and char:FindFirstChildOfClass("Humanoid")
+end
+local function aplicarSpeed()
+    local h = humanoid()
+    if h and speedAtiva then
+        if speedOriginal[h] == nil then speedOriginal[h] = h.WalkSpeed end
+        h.WalkSpeed = speedAtiva
+    end
+end
+conectar(speedBotao.Activated:Connect(function()
+    local n = tonumber(speedBox.Text)
+    if not n then speedBotao.Text = "DIGITE UM NUMERO" return end
+    speedAtiva = math.clamp(n, 0, 500)
+    speedBox.Text = tostring(speedAtiva)
+    aplicarSpeed()
+    speedBotao.Text = "SPEED APLICADA"
+end))
+conectar(gravBotao.Activated:Connect(function()
+    local n = tonumber(gravBox.Text)
+    if not n then gravBotao.Text = "DIGITE UM NUMERO" return end
+    gravAtiva = math.clamp(n, 0, 500)
+    gravBox.Text = tostring(gravAtiva)
+    gravBotao.Text = "GRAVIDADE APLICADA"
+end))
+conectar(Run.Heartbeat:Connect(function()
+    if not gravAtiva then return end
+    local char = player.Character
+    local root = char and char:FindFirstChild("HumanoidRootPart")
+    if not root then if forcaGravidade then forcaGravidade:Destroy() forcaGravidade = nil end return end
+    if not forcaGravidade or forcaGravidade.Parent ~= root then
+        if forcaGravidade then forcaGravidade:Destroy() end
+        forcaGravidade = Instance.new("BodyForce")
+        forcaGravidade.Name = "KellerGravidadeLocal"
+        forcaGravidade.Parent = root
+    end
+    forcaGravidade.Force = Vector3.new(0, root.AssemblyMass * (workspace.Gravity - gravAtiva), 0)
+end))
+conectar(player.CharacterAdded:Connect(function(char)
+    task.spawn(function()
+        local h = char:WaitForChild("Humanoid", 10)
+        if h and player.Character == char and gui.Parent then aplicarSpeed() end
+    end)
+end))
+
+do
+-- Trecho autocontido: modos locais FLY e SWIM.
+-- Requer no escopo externo: player, gui, scroll, botao(texto, altura) e conectar(conexao).
+-- Ajuste as alturas abaixo se o painel já tiver outros botões nessas posições.
+
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+local flyButton = botao("FLY: OFF", 0)
+local upButton = botao("SUBIR", 54)
+local downButton = botao("DESCER", 108)
+local swimButton = botao("SWIM: OFF", 162)
+
+local flyEnabled = false
+local swimEnabled = false
+local upInputs = {}
+local downInputs = {}
+local flyVelocity = nil
+local swimForce = nil
+local flyRoot = nil
+
+local function getCharacterParts()
+    local character = player.Character
+    if not character then
+        return nil, nil, nil
+    end
+    local humanoid = character:FindFirstChildOfClass("Humanoid")
+    local root = character:FindFirstChild("HumanoidRootPart")
+    if not humanoid or not root then
+        return character, nil, nil
+    end
+    return character, humanoid, root
+end
+
+local function setFlyEnabled(enabled)
+    flyEnabled = enabled
+    upInputs = {}
+    downInputs = {}
+    if flyVelocity then
+        flyVelocity:Destroy()
+        flyVelocity = nil
+    end
+    flyRoot = nil
+
+    if enabled then
+        local _, humanoid, root = getCharacterParts()
+        if not humanoid or not root then
+            flyEnabled = false
+        else
+            local velocity = Instance.new("BodyVelocity")
+            velocity.Name = "LocalFlyVelocity"
+            velocity.MaxForce = Vector3.new(100000, 100000, 100000)
+            velocity.P = 15000
+            velocity.Velocity = Vector3.new(0, 0, 0)
+            velocity.Parent = r
