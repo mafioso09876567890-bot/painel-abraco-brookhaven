@@ -1,0 +1,154 @@
+ncerrar.Parent = controle
+
+local conexoesLocais = {}
+local propriedadesOriginais = {}
+local conexaoDescendentes = nil
+local ligado = false
+local encerrado = false
+local botaoInvisivel
+
+local function guardarConexao(conexao)
+    table.insert(conexoesLocais, conexao)
+    conectar(conexao)
+    return conexao
+end
+
+local function restaurarTudo()
+    for instancia, originais in pairs(propriedadesOriginais) do
+        if instancia.Parent then
+            if originais.LocalTransparencyModifier ~= nil then
+                pcall(function()
+                    instancia.LocalTransparencyModifier = originais.LocalTransparencyModifier
+                end)
+            end
+            if originais.Transparency ~= nil then
+                pcall(function()
+                    instancia.Transparency = originais.Transparency
+                end)
+            end
+        end
+        propriedadesOriginais[instancia] = nil
+    end
+end
+
+local function aplicar(instancia)
+    if instancia:IsA("BasePart") then
+        if not propriedadesOriginais[instancia] then
+            propriedadesOriginais[instancia] = {
+                LocalTransparencyModifier = instancia.LocalTransparencyModifier,
+            }
+        end
+        pcall(function()
+            instancia.LocalTransparencyModifier = 1
+        end)
+    elseif instancia:IsA("Decal") or instancia:IsA("Texture") then
+        if not propriedadesOriginais[instancia] then
+            propriedadesOriginais[instancia] = {
+                Transparency = instancia.Transparency,
+            }
+        end
+        pcall(function()
+            instancia.Transparency = 1
+        end)
+    end
+end
+
+local function desconectarObservadorDeDescendentes()
+    if conexaoDescendentes then
+        conexaoDescendentes:Disconnect()
+        conexaoDescendentes = nil
+    end
+end
+
+local function atualizarPersonagem(personagem)
+    desconectarObservadorDeDescendentes()
+    restaurarTudo()
+    if not ligado or not personagem then
+        return
+    end
+
+    conexaoDescendentes = guardarConexao(personagem.DescendantAdded:Connect(function(instancia)
+        if ligado then
+            aplicar(instancia)
+        end
+    end))
+    for _, instancia in ipairs(personagem:GetDescendants()) do
+        aplicar(instancia)
+    end
+end
+
+local function encerrar()
+    if encerrado then
+        return
+    end
+    encerrado = true
+    ligado = false
+    desconectarObservadorDeDescendentes()
+    restaurarTudo()
+    for _, conexao in ipairs(conexoesLocais) do
+        pcall(function()
+            conexao:Disconnect()
+        end)
+    end
+    table.clear(conexoesLocais)
+    if botaoInvisivel and botaoInvisivel.Parent then
+        botaoInvisivel:Destroy()
+    end
+end
+
+guardarConexao(eventoEncerrar.Event:Connect(encerrar))
+guardarConexao(jogadorLocal.CharacterAdded:Connect(function(personagem)
+    atualizarPersonagem(personagem)
+end))
+guardarConexao(gui.Destroying:Connect(encerrar))
+
+botaoInvisivel = botao("INVISÍVEL LOCAL: OFF", altura)
+guardarConexao(botaoInvisivel.MouseButton1Click:Connect(function()
+    if encerrado then
+        return
+    end
+    ligado = not ligado
+    botaoInvisivel.Text = ligado and "INVISÍVEL LOCAL: ON" or "INVISÍVEL LOCAL: OFF"
+    if ligado then
+        atualizarPersonagem(jogadorLocal.Character)
+    else
+        desconectarObservadorDeDescendentes()
+        restaurarTudo()
+    end
+end))
+
+-- O estado começa desligado; o botão é local e reversível. Não afeta outros jogadores.
+
+end
+
+-- Pulo infinito: usa o botao normal de pulo.
+local puloAtivo = false
+local puloBotao = botao("INFINITE JUMP: OFF")
+conectar(puloBotao.Activated:Connect(function()
+    puloAtivo = not puloAtivo
+    puloBotao.Text = puloAtivo and "INFINITE JUMP: ON" or "INFINITE JUMP: OFF"
+end))
+conectar(Input.JumpRequest:Connect(function()
+    if puloAtivo then
+        local h = humanoid()
+        if h then h:ChangeState(Enum.HumanoidStateType.Jumping) end
+    end
+end))
+
+-- Ferramenta de teleporte no inventario, ativada ao tocar num ponto.
+local toolTP
+local tpBotao = botao("TP TOOL: ADICIONAR")
+local function removerTP()
+    if toolTP then toolTP:Destroy() toolTP = nil end
+end
+conectar(tpBotao.Activated:Connect(function()
+    if toolTP and toolTP.Parent then
+        removerTP()
+        tpBotao.Text = "TP TOOL: ADICIONAR"
+        return
+    end
+    local mochila = player:FindFirstChildOfClass("Backpack")
+    if not mochila then tpBotao.Text = "TP TOOL: SEM MOCHILA" return end
+    toolTP = Instance.new("Tool")
+    toolTP.Name = "TP Tool"
+    toolTP.Requires
