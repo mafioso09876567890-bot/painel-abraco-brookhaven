@@ -1,0 +1,203 @@
+p then viewBotao.Text=erro return end
+local h=p.Character and p.Character:FindFirstChildOfClass("Humanoid") local cam=workspace.CurrentCamera
+if h and cam then cam.CameraSubject=h viewBotao.Text="VIEW: "..p.DisplayName else viewBotao.Text="PLAYER INDISPONIVEL" end
+end))
+local function pararView() local cam=workspace.CurrentCamera local h=player.Character and player.Character:FindFirstChildOfClass("Humanoid") if cam and h then cam.CameraSubject=h end end
+conectar(unview.Activated:Connect(function() pararView() viewBotao.Text="VIEW PLAYER" end))
+conectar(gui.Destroying:Connect(pararView))
+local toolTroll
+local toolBotao=botaoTroll("TP TOOL: ADICIONAR")
+conectar(toolBotao.Activated:Connect(function()
+if toolTroll and toolTroll.Parent then toolTroll:Destroy() toolTroll=nil toolBotao.Text="TP TOOL: ADICIONAR" return end
+local backpack=player:FindFirstChildOfClass("Backpack") if not backpack then toolBotao.Text="SEM MOCHILA" return end
+local existing=backpack:FindFirstChild("TP Tool") or (player.Character and player.Character:FindFirstChild("TP Tool"))
+if existing then toolBotao.Text="TP TOOL JA EXISTE" return end
+toolTroll=Instance.new("Tool") toolTroll.Name="TP Tool" toolTroll.RequiresHandle=false toolTroll.CanBeDropped=false toolTroll.Parent=backpack
+conectar(toolTroll.Activated:Connect(function() local m=player:GetMouse() local r=raiz(player) if r and m.Target then r.CFrame=CFrame.new(m.Hit.Position+Vector3.new(0,3,0)) end end))
+toolBotao.Text="TP TOOL: REMOVER"
+end))
+conectar(gui.Destroying:Connect(function() if toolTroll then toolTroll:Destroy() end end))
+conectar(aba.Activated:Connect(function() scroll.Visible=true scrollTroll.Visible=false end))
+do
+if not player or not gui or not scrollTroll or not scrollTroll:IsA("ScrollingFrame") then
+warn("Aba TROLL: contexto do painel indisponível")
+return
+end
+local oldCleanup = gui:FindFirstChild("TrollFisicaCleanup")
+if oldCleanup and oldCleanup:IsA("BindableFunction") then
+pcall(function()
+oldCleanup:Invoke()
+end)
+elseif oldCleanup then
+oldCleanup:Destroy()
+end
+local spinButton = botaoTroll("SPIN: OFF")
+local flingButton = botaoTroll("FLING: OFF")
+local noclipButton = botaoTroll("NOCLIP: OFF")
+local active = { spin = false, fling = false, noclip = false }
+local ownedConnections = {}
+local collisionStates = {}
+local angularActuator = nil
+local cleaning = false
+local cleanupBinding = Instance.new("BindableFunction")
+cleanupBinding.Name = "TrollFisicaCleanup"
+cleanupBinding.Parent = gui
+local function track(connection)
+table.insert(ownedConnections, connection)
+conectar(connection)
+return connection
+end
+local function getRoot()
+local character = player.Character
+if not character then
+return nil, nil
+end
+return character, character:FindFirstChild("HumanoidRootPart")
+end
+local function updateLabels()
+spinButton.Text = active.spin and "SPIN: ON" or "SPIN: OFF"
+flingButton.Text = active.fling and "FLING: ON" or "FLING: OFF"
+noclipButton.Text = active.noclip and "NOCLIP: ON" or "NOCLIP: OFF"
+end
+local function destroyAngularActuator()
+if angularActuator then
+pcall(function()
+angularActuator:Destroy()
+end)
+angularActuator = nil
+end
+end
+local function refreshAngularActuator()
+destroyAngularActuator()
+if not active.spin and not active.fling then
+return
+end
+local _, root = getRoot()
+if not root then
+active.spin = false
+active.fling = false
+updateLabels()
+return
+end
+local actuator = Instance.new("BodyAngularVelocity")
+actuator.Name = "TrollFisicaAngular"
+actuator.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
+actuator.P = 1250
+if active.fling then
+actuator.AngularVelocity = Vector3.new(0, 100, 0)
+else
+actuator.AngularVelocity = Vector3.new(0, 18, 0)
+end
+actuator.Parent = root
+angularActuator = actuator
+end
+local function restoreCollisions()
+for part, oldCanCollide in pairs(collisionStates) do
+if part and part.Parent then
+pcall(function()
+part.CanCollide = oldCanCollide
+end)
+end
+end
+table.clear(collisionStates)
+end
+local function setSpin(enabled)
+if enabled then
+local _, root = getRoot()
+if not root then
+active.spin = false
+spinButton.Text = "SPIN: SEM PERSONAGEM"
+return
+end
+end
+active.spin = enabled
+updateLabels()
+refreshAngularActuator()
+end
+local function setFling(enabled)
+if enabled then
+local _, root = getRoot()
+if not root then
+active.fling = false
+flingButton.Text = "FLING: SEM PERSONAGEM"
+return
+end
+end
+active.fling = enabled
+updateLabels()
+refreshAngularActuator()
+end
+local function setNoclip(enabled)
+if enabled then
+local character, root = getRoot()
+if not character or not root then
+active.noclip = false
+noclipButton.Text = "NOCLIP: SEM PERSONAGEM"
+return
+end
+end
+active.noclip = enabled
+if not enabled then
+restoreCollisions()
+end
+updateLabels()
+end
+track(spinButton.Activated:Connect(function()
+setSpin(not active.spin)
+end))
+track(flingButton.Activated:Connect(function()
+setFling(not active.fling)
+end))
+track(noclipButton.Activated:Connect(function()
+setNoclip(not active.noclip)
+end))
+track(Run.Stepped:Connect(function()
+if not active.noclip then
+return
+end
+local character = player.Character
+if not character then
+return
+end
+for _, part in ipairs(character:GetDescendants()) do
+if part:IsA("BasePart") then
+if collisionStates[part] == nil then
+collisionStates[part] = part.CanCollide
+end
+if part.CanCollide then
+part.CanCollide = false
+end
+end
+end
+end))
+local function clearCharacterModes()
+active.spin = false
+active.fling = false
+active.noclip = false
+destroyAngularActuator()
+restoreCollisions()
+updateLabels()
+end
+track(player.CharacterRemoving:Connect(clearCharacterModes))
+track(player.CharacterAdded:Connect(clearCharacterModes))
+local function cleanup()
+if cleaning then
+return
+end
+cleaning = true
+clearCharacterModes()
+for _, connection in ipairs(ownedConnections) do
+pcall(function()
+connection:Disconnect()
+end)
+end
+table.clear(ownedConnections)
+for _, button in ipairs({ spinButton, flingButton, noclipButton }) do
+if button and button.Parent then
+pcall(function()
+button:Destroy()
+end)
+end
+end
+if cleanupBinding and cleanupBinding.Parent then
+cle
