@@ -1,0 +1,24 @@
+Handle = false
+    toolTP.CanBeDropped = false
+    toolTP.Parent = mochila
+    local minhaTool = toolTP
+    conectar(minhaTool.Activated:Connect(function()
+        local mouse = player:GetMouse()
+        local char = player.Character
+        local root = char and char:FindFirstChild("HumanoidRootPart")
+        if root and mouse.Target then
+            root.CFrame = CFrame.new(mouse.Hit.Position + Vector3.new(0, 3, 0))
+        end
+    end))
+    tpBotao.Text = "TP TOOL: REMOVER"
+end))
+
+-- Limpa as conexoes e restaura ajustes quando o painel for substituido.
+conectar(gui.Destroying:Connect(function()
+    removerTP()
+    if forcaGravidade then forcaGravidade:Destroy() forcaGravidade = nil end
+    for h, original in pairs(speedOriginal) do
+        if h.Parent and h.WalkSpeed == speedAtiva then h.WalkSpeed = original end
+    end
+    for _, c in ipairs(conexoes) do pcall(function() c:Disconnect() end) end
+end))
