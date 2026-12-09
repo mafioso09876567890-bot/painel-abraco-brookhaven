@@ -1,0 +1,72 @@
+-- V2: janela horizontal responsiva com sidebar vertical; lógica original preservada.
+-- Painel Troll / Player (cliente Roblox)
+-- Uso: execute como LocalScript no cliente. Nenhum código remoto é carregado.
+-- Recursos atuam somente no próprio cliente/personagem; TP move apenas você.
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local localPlayer = Players.LocalPlayer
+if not localPlayer then return end
+
+local playerGui = localPlayer:WaitForChild("PlayerGui")
+local oldGui = playerGui:FindFirstChild("TrollPlayerPanel")
+if oldGui then oldGui:Destroy() end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "TrollPlayerPanel"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = false
+gui.DisplayOrder = 50
+gui.Parent = playerGui
+
+local theme = {
+    bg = Color3.fromRGB(13, 14, 18), panel = Color3.fromRGB(27, 29, 35),
+    row = Color3.fromRGB(39, 41, 48), accent = Color3.fromRGB(145, 105, 255),
+    text = Color3.fromRGB(242, 242, 248), muted = Color3.fromRGB(161, 163, 176),
+    off = Color3.fromRGB(71, 73, 84), danger = Color3.fromRGB(205, 85, 93),
+}
+local function corner(obj, radius)
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, radius or 9)
+    c.Parent = obj
+end
+local function label(parent, text, size, color, font)
+    local o = Instance.new("TextLabel")
+    o.BackgroundTransparency = 1
+    o.Text = text
+    o.TextColor3 = color or theme.text
+    o.TextSize = size or 14
+    o.Font = font or Enum.Font.Gotham
+    o.TextXAlignment = Enum.TextXAlignment.Left
+    o.Parent = parent
+    return o
+end
+local function button(parent, text, size, pos, color)
+    local o = Instance.new("TextButton")
+    o.Text = text
+    o.Size = size
+    o.Position = pos
+    o.BackgroundColor3 = color or theme.row
+    o.TextColor3 = theme.text
+    o.TextSize = 12
+    o.TextWrapped = true
+    o.Font = Enum.Font.GothamSemibold
+    o.AutoButtonColor = true
+    o.Parent = parent
+    corner(o, 8)
+    return o
+end
+
+local scale = Instance.new("UIScale")
+scale.Parent = gui
+local main = Instance.new("Frame")
+main.Name = "Main"
+main.Size = UDim2.new(0.94, 0, 0.72, 0)
+main.Position = UDim2.new(0.5, 0, 0.5, 0)
+main.AnchorPoint = Vector2.new(0.5, 0.5)
+main.BackgroundColor3 = theme.bg
+main.BorderSizePixel = 0
+main.ClipsDescendants = true
+main.Parent = gui
+local sizeConstraint = Ins
