@@ -1,0 +1,98 @@
+--[==[
+Spider-Man-inspired local utility panel for Roblox Brookhaven.
+Independent LocalScript; client-side visuals/physics may not replicate to others.
+No external asset IDs, keys, remote calls, or changes to other scripts.
+]==]
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local player = Players.LocalPlayer
+if not player then
+    return
+end
+
+local SCRIPT_KEY = "__SpiderBrookhavenNovoCleanup"
+local previousCleanup = rawget(_G, SCRIPT_KEY)
+if type(previousCleanup) == "function" then
+    pcall(previousCleanup)
+end
+
+local alive = true
+local cleaning = false
+local globalConnections = {}
+local characterConnections = {}
+local bindSequence = 0
+local character = nil
+local humanoid = nil
+local root = nil
+
+local screenGui = nil
+local panel = nil
+local titleBar = nil
+local statusLabel = nil
+local openButton = nil
+local swingButton = nil
+local launchButton = nil
+local glideButton = nil
+local crawlButton = nil
+local stopButton = nil
+
+local swingActive = false
+local swingObjects = {}
+local glideActive = false
+local glideObjects = {}
+local glideConnection = nil
+local crawlActive = false
+local crawlOriginal = nil
+local dragging = false
+local dragStart = nil
+local panelStart = nil
+
+local function track(bucket, connection)
+    if connection then
+        bucket[#bucket + 1] = connection
+    end
+    return connection
+end
+
+local function disconnectAll(bucket)
+    for _, connection in ipairs(bucket) do
+        pcall(function()
+            connection:Disconnect()
+        end)
+    end
+    for index = #bucket, 1, -1 do
+        bucket[index] = nil
+    end
+end
+
+local function destroyAll(objects)
+    for index = #objects, 1, -1 do
+        local object = objects[index]
+        objects[index] = nil
+        if object then
+            pcall(function()
+                object:Destroy()
+            end)
+        end
+    end
+end
+
+local function setStatus(message)
+    if statusLabel and statusLabel.Parent then
+        statusLabel.Text = message
+    end
+end
+
+local function refreshButtons()
+    if swingButton then
+        swingButton.Text = swingActive and "Teia: DESLIGAR" or "Teia: balançar"
+        swingButton.BackgroundColor3 = swingActive and Color3.fromRGB(28, 125, 145) or Color3.fromRGB(43, 53, 68)
+    end
+    if glideButton then
+        glideButton.Text = glideActive and "Planar: DESLIGAR" or "Planar: asas de teia"
+        glideButton.BackgroundColor3 = glideActive and Color3.fromRGB(28, 125, 145) or Color3.fromRGB(43, 53, 68)
+    en
