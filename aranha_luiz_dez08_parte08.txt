@@ -1,0 +1,85 @@
+t.Y.Offset + delta.Y, 0, math.max(0, viewport.Y - height))
+        panel.Position = UDim2.fromOffset(x, y)
+    end))
+    track(globalConnections, UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+            or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+        end
+    end))
+
+    refreshButtons()
+end
+
+local function bindCharacter(newCharacter)
+    bindSequence = bindSequence + 1
+    local thisSequence = bindSequence
+    stopAllAbilities(false)
+    disconnectAll(characterConnections)
+    character = newCharacter
+    humanoid = nil
+    root = nil
+
+    task.spawn(function()
+        local newHumanoid = newCharacter:WaitForChild("Humanoid", 10)
+        local newRoot = newCharacter:WaitForChild("HumanoidRootPart", 10)
+        if not alive or thisSequence ~= bindSequence or not newCharacter.Parent then
+            return
+        end
+        if not newHumanoid or not newRoot then
+            setStatus("Personagem carregado parcialmente; aguarde o respawn.")
+            return
+        end
+        humanoid = newHumanoid
+        root = newRoot
+        track(characterConnections, newHumanoid.Died:Connect(function()
+            stopAllAbilities(false)
+            setStatus("Personagem morreu; habilidades e efeitos foram parados.")
+        end))
+        setStatus("Personagem pronto. Efeitos podem ser apenas locais.")
+    end)
+end
+
+local function cleanup()
+    if cleaning then
+        return
+    end
+    cleaning = true
+    alive = false
+    bindSequence = bindSequence + 1
+    stopAllAbilities(false)
+    disconnectAll(characterConnections)
+    disconnectAll(globalConnections)
+    if screenGui then
+        pcall(function()
+            screenGui:Destroy()
+        end)
+        screenGui = nil
+    end
+    if rawget(_G, SCRIPT_KEY) == cleanup then
+        rawset(_G, SCRIPT_KEY, nil)
+    end
+end
+
+rawset(_G, SCRIPT_KEY, cleanup)
+
+buildInterface()
+track(globalConnections, player.CharacterAdded:Connect(bindCharacter))
+track(globalConnections, player.CharacterRemoving:Connect(function(removingCharacter)
+    if removingCharacter == character then
+        bindSequence = bindSequence + 1
+        stopAllAbilities(false)
+        disconnectAll(characterConnections)
+        character = nil
+        humanoid = nil
+        root = nil
+        setStatus("Respawn em andamento; habilidades paradas.")
+    end
+end))
+if player.Character then
+    bindCharacter(player.Character)
+end
+
+-- Se o LocalScript for removido pelo jogo, limpe também seus recursos locais.
+pcall(function()
+    if script a
