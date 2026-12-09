@@ -1,0 +1,92 @@
+d
+    if crawlButton then
+        crawlButton.Text = crawlActive and "Rastejo (R15): DESLIGAR" or "Rastejo (R15): testar"
+        crawlButton.BackgroundColor3 = crawlActive and Color3.fromRGB(28, 125, 145) or Color3.fromRGB(43, 53, 68)
+    end
+end
+
+local function stopSwing()
+    swingActive = false
+    destroyAll(swingObjects)
+    refreshButtons()
+end
+
+local function stopGlide()
+    glideActive = false
+    if glideConnection then
+        pcall(function()
+            glideConnection:Disconnect()
+        end)
+        glideConnection = nil
+    end
+    destroyAll(glideObjects)
+    refreshButtons()
+end
+
+local function stopCrawl()
+    crawlActive = false
+    if crawlOriginal then
+        local saved = crawlOriginal
+        crawlOriginal = nil
+        local savedHumanoid = saved.humanoid
+        if savedHumanoid and savedHumanoid.Parent then
+            pcall(function()
+                savedHumanoid.HipHeight = saved.hipHeight
+                savedHumanoid.WalkSpeed = saved.walkSpeed
+            end)
+        end
+    end
+    refreshButtons()
+end
+
+local function stopAllAbilities(updateStatus)
+    stopSwing()
+    stopGlide()
+    stopCrawl()
+    if updateStatus then
+        setStatus("Tudo parado. Toque em uma habilidade para começar.")
+    end
+end
+
+local function hasLiveCharacter()
+    return character ~= nil
+        and character.Parent ~= nil
+        and humanoid ~= nil
+        and humanoid.Parent ~= nil
+        and humanoid.Health > 0
+        and root ~= nil
+        and root.Parent ~= nil
+end
+
+local function startSwing()
+    if swingActive then
+        stopSwing()
+        setStatus("Balanço pela teia desligado.")
+        return
+    end
+    if not hasLiveCharacter() then
+        setStatus("Aguarde seu personagem aparecer.")
+        return
+    end
+
+    local ok, reason = pcall(function()
+        local camera = Workspace.CurrentCamera
+        if not camera then
+            error("Câmera indisponível")
+        end
+
+        local viewport = camera.ViewportSize
+        local ray = camera:ViewportPointToRay(viewport.X * 0.5, viewport.Y * 0.5)
+        local params = RaycastParams.new()
+        params.FilterType = Enum.RaycastFilterType.Exclude
+        params.FilterDescendantsInstances = { character }
+        params.IgnoreWater = true
+
+        local result = Workspace:Raycast(ray.Origin, ray.Direction * 240, params)
+        if not result then
+            error("Não encontrei um ponto para prender a teia; mire e tente de novo", 0)
+        end
+
+        local anchor = Instance.new("Part")
+        anchor.Name = "TeiaPontoLocal"
+        anchor.Size = Vector3.new(0.15, 0.15, 
