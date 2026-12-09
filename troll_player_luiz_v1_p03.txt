@@ -1,0 +1,65 @@
+s, "PLAYER", UDim2.new(0.5, -4, 1, 0), UDim2.new(0.5, 4, 0, 0), theme.row)
+
+local function makePage(name)
+    local page = Instance.new("ScrollingFrame")
+    page.Name = name
+    page.Position = UDim2.fromOffset(10, 99)
+    page.Size = UDim2.new(1, -20, 1, -110)
+    page.BackgroundTransparency = 1
+    page.BorderSizePixel = 0
+    page.ScrollBarThickness = 3
+    page.ScrollBarImageColor3 = theme.accent
+    page.CanvasSize = UDim2.new()
+    page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    page.Visible = false
+    page.Parent = main
+    local layout = Instance.new("UIListLayout")
+    layout.Padding = UDim.new(0, 7)
+    layout.SortOrder = Enum.SortOrder.LayoutOrder
+    layout.Parent = page
+    return page
+end
+local trollPage, playerPage = makePage("TrollPage"), makePage("PlayerPage")
+local function showPage(which)
+    trollPage.Visible = which == trollPage
+    playerPage.Visible = which == playerPage
+    trollTab.BackgroundColor3 = which == trollPage and theme.accent or theme.row
+    playerTab.BackgroundColor3 = which == playerPage and theme.accent or theme.row
+end
+showPage(trollPage)
+trollTab.Activated:Connect(function() showPage(trollPage) end)
+playerTab.Activated:Connect(function() showPage(playerPage) end)
+
+local selectedPlayer
+local rowOrder = 0
+local function makeRow(parent, height)
+    rowOrder = rowOrder + 1
+    local row = Instance.new("Frame")
+    row.Size = UDim2.new(1, -4, 0, height or 42)
+    row.BackgroundColor3 = theme.panel
+    row.BorderSizePixel = 0
+    row.LayoutOrder = rowOrder
+    row.Parent = parent
+    corner(row, 9)
+    return row
+end
+local function statusButton(parent, text, action)
+    local row = makeRow(parent, 44)
+    local b = button(row, text, UDim2.new(1, -10, 1, -8), UDim2.fromOffset(5, 4), theme.off)
+    local on = false
+    b.Activated:Connect(function()
+        local ok, result = pcall(action, not on)
+        if ok and result ~= false then
+            on = not on
+            b.BackgroundColor3 = on and theme.accent or theme.off
+            b.Text = text .. (on and "  •  ON" or "  •  OFF")
+        end
+    end)
+    return b
+end
+local function textInputRow(parent, caption, initial, apply)
+    local row = makeRow(parent, 48)
+    local t = label(row, caption, 12, theme.muted)
+    t.Position = UDim2.fromOffset(10, 0); t.Size = UDim2.new(0.54, 0, 1, 0)
+    local box = Instance.new("TextBox")
+    box.Size = UDim2.new(0.25, 0, 0, 30
