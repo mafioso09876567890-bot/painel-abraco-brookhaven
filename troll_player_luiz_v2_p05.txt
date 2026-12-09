@@ -1,0 +1,61 @@
+ayerList.Visible = false
+            end)
+        end
+    end
+    if not selectedPlayer or not selectedPlayer.Parent then
+        selectedPlayer = nil; picker.Text = "Selecionar jogador  ▾"
+    end
+end
+picker.Activated:Connect(function() playerList.Visible = not playerList.Visible end)
+refresh.Activated:Connect(rebuildPlayers)
+Players.PlayerAdded:Connect(rebuildPlayers)
+Players.PlayerRemoving:Connect(function(p) if p == selectedPlayer then selectedPlayer = nil end; rebuildPlayers() end)
+rebuildPlayers()
+
+local function getCharacter(player)
+    local char = player and player.Character
+    local hum = char and char:FindFirstChildOfClass("Humanoid")
+    local root = char and char:FindFirstChild("HumanoidRootPart")
+    return char, hum, root
+end
+local savedCameraSubject
+local viewing = false
+statusButton(trollPage, "View (observar jogador)", function(enable)
+    local camera = workspace.CurrentCamera
+    if enable then
+        local _, hum = getCharacter(selectedPlayer)
+        if not camera or not hum then return false end
+        savedCameraSubject = camera.CameraSubject; camera.CameraSubject = hum; viewing = true
+    else
+        if camera then
+            local _, ownHum = getCharacter(localPlayer)
+            camera.CameraSubject = ownHum or savedCameraSubject
+        end
+        viewing = false
+    end
+end)
+local tpRow = makeRow(trollPage, 44)
+local tp = button(tpRow, "TP  →  jogador selecionado", UDim2.new(1, -10, 1, -8), UDim2.fromOffset(5, 4), theme.accent)
+tp.Activated:Connect(function()
+    local _, _, targetRoot = getCharacter(selectedPlayer)
+    local _, _, ownRoot = getCharacter(localPlayer)
+    if targetRoot and ownRoot then ownRoot.CFrame = targetRoot.CFrame * CFrame.new(3, 0, 0) end
+end)
+local spinVelocity = Vector3.zero
+statusButton(trollPage, "Spin (giro no próprio personagem)", function(enable)
+    local _, _, root = getCharacter(localPlayer)
+    if not root then return false end
+    if enable then
+        spinVelocity = root.AssemblyAngularVelocity
+        root.AssemblyAngularVelocity = Vector3.new(0, 18, 0)
+    else
+        root.AssemblyAngularVelocity = spinVelocity
+    end
+end)
+
+-- Configuração de WalkSpeed, sempre aplicada ao próprio personagem.
+local desiredSpeed = 24
+local speedBox
+speedBox = textInputRow(playerPage, "Velocidade (1–100)", desiredSpeed, function(value)
+    local n = tonumber(value)
+    if n and n >= 1 and n <= 100 then
