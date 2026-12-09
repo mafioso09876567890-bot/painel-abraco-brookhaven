@@ -1,0 +1,59 @@
+part:IsA("BasePart") then result = "A bola nao apareceu." return end
+                partState = {part.CanCollide, part.CanTouch, part.Anchored}
+                part.Anchored = false; part.CanCollide = true; part.CanTouch = true
+                reportV2("Tentando lancar o jogador com a bola...")
+                untilTime = os.clock() + 8
+                while valid() and part.Parent and os.clock() < untilTime do
+                    local _, _, tr = playerPartsV2(target)
+                    if not tr then break end
+                    local away = Vector3.new(tr.Position.X, 0, tr.Position.Z)
+                    if away.Magnitude < 1 then
+                        local look = tr.CFrame.LookVector
+                        away = Vector3.new(look.X, 0, look.Z)
+                    end
+                    if away.Magnitude < 0.01 then away = Vector3.new(1, 0, 0) end
+                    away = away.Unit
+                    part.CFrame = CFrame.new(tr.Position - away * 2 + Vector3.new(0, 1, 0))
+                    part.AssemblyLinearVelocity = away * 500 + Vector3.new(0, 45, 0)
+                    task.wait(0.3)
+                end
+                result = "Tentativa de bola encerrada; resultado nao confirmado."
+            end
+        end)
+        pcall(function()
+            if part and part.Parent and partState then
+                part.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+                part.CanCollide = partState[1]; part.CanTouch = partState[2]; part.Anchored = partState[3]
+            end
+            if seatState then
+                if seat1 and seat1.Parent then seat1.Disabled = seatState[1] end
+                if seat2 and seat2.Parent then seat2.Disabled = seatState[2] end
+            end
+            if tool and tool.Parent and toolParent and toolParent.Parent then tool.Parent = toolParent end
+        end)
+        pcall(function()
+            if root.Parent and localPlayer.Character == char and hum.Health > 0 then
+                hum.Sit = false
+                root.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+                root.CFrame = saved
+            end
+        end)
+        busyV2 = false
+        reportV2(ok and result or "Falha na tentativa. Voltei ao ponto salvo se possivel.")
+    end)
+end
+local ballRowV2 = makeRow(trollV2Page, 50)
+local ballButtonV2 = button(ballRowV2, "BOLA V2 - tentar longe", UDim2.new(1, -10, 1, -8), UDim2.fromOffset(5, 4), theme.off)
+ballButtonV2.Activated:Connect(function() runV2("bola") end)
+local sofaRowV2 = makeRow(trollV2Page, 50)
+local sofaButtonV2 = button(sofaRowV2, "SOFA - girar e tentar longe", UDim2.new(1, -10, 1, -8), UDim2.fromOffset(5, 4), theme.off)
+sofaButtonV2.Activated:Connect(function() runV2("sofa") end)
+
+local function getCharacter(player)
+    local char = player and player.Character
+    local hum = char and char:FindFirstChildOfClass("Humanoid")
+    local root = char and char:FindFirstChild("HumanoidRootPart")
+    return char, hum, root
+end
+local savedCameraSubject
+local viewing = 

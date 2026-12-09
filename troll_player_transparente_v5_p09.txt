@@ -1,0 +1,74 @@
+false
+statusButton(trollPage, "View (observar jogador)", function(enable)
+    local camera = workspace.CurrentCamera
+    if enable then
+        local _, hum = getCharacter(selectedPlayer)
+        if not camera or not hum then return false end
+        savedCameraSubject = camera.CameraSubject; camera.CameraSubject = hum; viewing = true
+    else
+        if camera then
+            local _, ownHum = getCharacter(localPlayer)
+            camera.CameraSubject = ownHum or savedCameraSubject
+        end
+        viewing = false
+    end
+end)
+local tpRow = makeRow(trollPage, 44)
+local tp = button(tpRow, "TP  →  jogador selecionado", UDim2.new(1, -10, 1, -8), UDim2.fromOffset(5, 4), theme.accent)
+tp.Activated:Connect(function()
+    local _, _, targetRoot = getCharacter(selectedPlayer)
+    local _, _, ownRoot = getCharacter(localPlayer)
+    if targetRoot and ownRoot then ownRoot.CFrame = targetRoot.CFrame * CFrame.new(3, 0, 0) end
+end)
+local spinVelocity = Vector3.zero
+statusButton(trollPage, "Spin (giro no próprio personagem)", function(enable)
+    local _, _, root = getCharacter(localPlayer)
+    if not root then return false end
+    if enable then
+        spinVelocity = root.AssemblyAngularVelocity
+        root.AssemblyAngularVelocity = Vector3.new(0, 18, 0)
+    else
+        root.AssemblyAngularVelocity = spinVelocity
+    end
+end)
+
+-- Configuração de WalkSpeed, sempre aplicada ao próprio personagem.
+local desiredSpeed = 24
+local speedBox
+speedBox = textInputRow(playerPage, "Velocidade (1–100)", desiredSpeed, function(value)
+    local n = tonumber(value)
+    if n and n >= 1 and n <= 100 then
+        desiredSpeed = n
+        local _, hum = getCharacter(localPlayer)
+        if hum then hum.WalkSpeed = desiredSpeed end
+    end
+end)
+localPlayer.CharacterAdded:Connect(function(char)
+    task.wait(0.25)
+    local hum = char:FindFirstChildOfClass("Humanoid")
+    if hum then hum.WalkSpeed = desiredSpeed end
+end)
+
+local jumpConnection
+statusButton(playerPage, "Pulo infinito", function(enable)
+    if enable then
+        jumpConnection = UserInputService.JumpRequest:Connect(function()
+            local _, hum = getCharacter(localPlayer)
+            if hum then hum:ChangeState(Enum.HumanoidStateType.Jumping) end
+        end)
+    else
+        if jumpConnection then jumpConnection:Disconnect(); jumpConnection = nil end
+    end
+end)
+
+-- Invisibilidade por troca de clone, baseada no comando Infinite Yield.
+-- Credito do metodo: AmokahFox / Infinite Yield. Pode falhar em alguns jogos.
+local originalCharacter, invisibleCharacter, invisDeath
+local function disableInvisible()
+    if invisDeath then invisDeath:Disconnect(); invisDeath = nil end
+    if not originalCharacter then return end
+    local original, clone = originalCharacter, invisibleCharacter
+    originalCharacter, invisibleCharacter = nil, nil
+    local cloneRoot = clone and clone:FindFirstChild("HumanoidRootPart")
+    local originalRoot = original:FindFirstChild("HumanoidRootPart")
+    if cloneRoot and originalRoot 
