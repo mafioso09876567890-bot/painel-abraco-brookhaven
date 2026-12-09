@@ -1,0 +1,54 @@
+        desiredSpeed = n
+        local _, hum = getCharacter(localPlayer)
+        if hum then hum.WalkSpeed = desiredSpeed end
+    end
+end)
+localPlayer.CharacterAdded:Connect(function(char)
+    task.wait(0.25)
+    local hum = char:FindFirstChildOfClass("Humanoid")
+    if hum then hum.WalkSpeed = desiredSpeed end
+end)
+
+local jumpConnection
+statusButton(playerPage, "Pulo infinito", function(enable)
+    if enable then
+        jumpConnection = UserInputService.JumpRequest:Connect(function()
+            local _, hum = getCharacter(localPlayer)
+            if hum then hum:ChangeState(Enum.HumanoidStateType.Jumping) end
+        end)
+    else
+        if jumpConnection then jumpConnection:Disconnect(); jumpConnection = nil end
+    end
+end)
+
+-- Invisibilidade por troca de clone, baseada no comando Infinite Yield.
+-- Credito do metodo: AmokahFox / Infinite Yield. Pode falhar em alguns jogos.
+local originalCharacter, invisibleCharacter, invisDeath
+local function disableInvisible()
+    if invisDeath then invisDeath:Disconnect(); invisDeath = nil end
+    if not originalCharacter then return end
+    local original, clone = originalCharacter, invisibleCharacter
+    originalCharacter, invisibleCharacter = nil, nil
+    local cloneRoot = clone and clone:FindFirstChild("HumanoidRootPart")
+    local originalRoot = original:FindFirstChild("HumanoidRootPart")
+    if cloneRoot and originalRoot then originalRoot.CFrame = cloneRoot.CFrame end
+    original.Parent = workspace
+    localPlayer.Character = original
+    local hum = original:FindFirstChildOfClass("Humanoid")
+    if workspace.CurrentCamera and hum then workspace.CurrentCamera.CameraSubject = hum end
+    if clone then clone:Destroy() end
+end
+statusButton(playerPage, "Invisible (metodo IY)", function(enable)
+    if not enable then disableInvisible(); return true end
+    local char, hum, root = getCharacter(localPlayer)
+    if not char or not hum or not root then return false end
+    local oldArchivable = char.Archivable
+    char.Archivable = true
+    local clone = char:Clone()
+    char.Archivable = oldArchivable
+    if not clone then return false end
+    local cloneRoot = clone:FindFirstChild("HumanoidRootPart")
+    local cloneHum = clone:FindFirstChildOfClass("Humanoid")
+    if not cloneRoot or not cloneHum then clone:Destroy(); return false end
+    for _, part in ipairs(clone:GetDescendants()) do
+        if part:IsA("BasePar
