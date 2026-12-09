@@ -1,0 +1,4 @@
+nd script.Destroying then
+        track(globalConnections, script.Destroying:Connect(cleanup))
+    end
+end)
