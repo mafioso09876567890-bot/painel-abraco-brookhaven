@@ -1,0 +1,82 @@
+r = Color3.fromRGB(80, 205, 235)
+    wing.Transparency = 0.28
+    wing.Anchored = false
+    wing.Massless = true
+    wing.CanCollide = false
+    wing.CanTouch = false
+    wing.CanQuery = false
+    wing.CFrame = root.CFrame
+        * CFrame.new(side * 1.25, 0.15, 0.5)
+        * CFrame.Angles(0, math.rad(side * 8), math.rad(side * 20))
+    wing.Parent = character
+    glideObjects[#glideObjects + 1] = wing
+
+    local weld = Instance.new("WeldConstraint")
+    weld.Name = "FixacaoAsaLocal"
+    weld.Part0 = root
+    weld.Part1 = wing
+    weld.Parent = wing
+    glideObjects[#glideObjects + 1] = weld
+end
+
+local function startGlide()
+    if glideActive then
+        stopGlide()
+        setStatus("Planar desligado.")
+        return
+    end
+    if not hasLiveCharacter() then
+        setStatus("Aguarde seu personagem aparecer.")
+        return
+    end
+
+    local ok, reason = pcall(function()
+        local attachment = Instance.new("Attachment")
+        attachment.Name = "ForcaAsasDeTeiaLocal"
+        attachment.Parent = root
+        glideObjects[#glideObjects + 1] = attachment
+
+        local force = Instance.new("VectorForce")
+        force.Name = "ForcaDePlanagemLocal"
+        force.Attachment0 = attachment
+        force.RelativeTo = Enum.ActuatorRelativeTo.World
+        force.ApplyAtCenterOfMass = true
+        force.Parent = root
+        glideObjects[#glideObjects + 1] = force
+
+        addWing(-1)
+        addWing(1)
+        glideActive = true
+        glideConnection = RunService.Heartbeat:Connect(function()
+            if not alive or not hasLiveCharacter() or not force.Parent then
+                stopGlide()
+                return
+            end
+            local camera = Workspace.CurrentCamera
+            local look = camera and camera.CFrame.LookVector or root.CFrame.LookVector
+            local forward = Vector3.new(look.X, 0, look.Z)
+            if forward.Magnitude > 0.001 then
+                forward = forward.Unit
+            end
+            local mass = math.max(root.AssemblyMass, 1)
+            force.Force = forward * (mass * 8) + Vector3.new(0, mass * Workspace.Gravity * 0.82, 0)
+        end)
+        refreshButtons()
+        setStatus("Planagem ligada: força e asas visuais locais.")
+    end)
+
+    if not ok then
+        stopGlide()
+        setStatus("Não consegui iniciar a planagem: " .. tostring(reason))
+    end
+end
+
+local function toggleCrawl()
+    if crawlActive then
+        stopCrawl()
+        setStatus("Ajuste de rastejo desfeito.")
+        return
+    end
+    if not hasLiveCharacter() then
+        setStatus("Aguarde seu personagem aparecer.")
+     
