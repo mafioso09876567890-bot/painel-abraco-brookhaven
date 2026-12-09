@@ -1,0 +1,65 @@
+Dim2.fromOffset(38, 34), UDim2.new(1, -44, 0, 5), theme.accent)
+refresh.TextSize = 18
+local playerList = Instance.new("Frame")
+playerList.Size = UDim2.new(1, -4, 0, 0)
+playerList.AutomaticSize = Enum.AutomaticSize.Y
+playerList.BackgroundTransparency = 1
+playerList.Visible = false
+rowOrder = rowOrder + 1
+playerList.LayoutOrder = rowOrder
+playerList.Parent = trollPage
+local listLayout = Instance.new("UIListLayout")
+listLayout.Padding = UDim.new(0, 4); listLayout.Parent = playerList
+local function rebuildPlayers()
+    for _, child in ipairs(playerList:GetChildren()) do if child:IsA("TextButton") then child:Destroy() end end
+    for _, p in ipairs(Players:GetPlayers()) do
+        if p ~= localPlayer then
+            local b = button(playerList, p.DisplayName .. "  (@" .. p.Name .. ")", UDim2.new(1, -4, 0, 34), UDim2.new(), theme.row)
+            b.TextXAlignment = Enum.TextXAlignment.Left
+            b.Activated:Connect(function()
+                selectedPlayer = p; picker.Text = p.DisplayName .. "  ▾"; playerList.Visible = false
+            end)
+        end
+    end
+    if not selectedPlayer or not selectedPlayer.Parent then
+        selectedPlayer = nil; picker.Text = "Selecionar jogador  ▾"
+    end
+end
+picker.Activated:Connect(function() playerList.Visible = not playerList.Visible end)
+refresh.Activated:Connect(rebuildPlayers)
+Players.PlayerAdded:Connect(rebuildPlayers)
+Players.PlayerRemoving:Connect(function(p) if p == selectedPlayer then selectedPlayer = nil end; rebuildPlayers() end)
+rebuildPlayers()
+
+-- TROLL V2: seleção separada da aba TROLL, com lista rolável e atualização dinâmica.
+local selectedPlayerV2
+local pickerV2Row = makeRow(trollV2Page, 44)
+local pickerV2 = button(pickerV2Row, "Selecionar jogador  ▾", UDim2.new(1, -56, 1, -8), UDim2.fromOffset(5, 4), theme.row)
+local refreshV2 = button(pickerV2Row, "↻", UDim2.fromOffset(38, 34), UDim2.new(1, -44, 0, 5), theme.off)
+refreshV2.TextSize = 18
+local playerListV2 = Instance.new("ScrollingFrame")
+playerListV2.Name = "TrollV2PlayerList"
+playerListV2.Size = UDim2.new(1, -4, 0, 132)
+playerListV2.BackgroundColor3 = theme.panel
+playerListV2.BorderSizePixel = 0
+playerListV2.ScrollBarThickness = 4
+playerListV2.ScrollBarImageColor3 = theme.muted
+playerListV2.ScrollingDirection = Enum.ScrollingDirection.Y
+playerListV2.CanvasSize = UDim2.new()
+playerListV2.AutomaticCanvasSize = Enum.AutomaticSize.Y
+playerListV2.Visible = false
+rowOrder = rowOrder + 1
+playerListV2.LayoutOrder = rowOrder
+playerListV2.Parent = trollV2Page
+corner(playerListV2, 8)
+local playerListV2Layout = Instance.new("UIListLayout")
+playerListV2Layout.Padding = UDim.new(0, 4)
+playerListV2Layout.SortOrder = Enum.SortOrder.LayoutOrder
+playerListV2Layout.Parent = playerListV2
+local function rebuildPlayersV2()
+    for _, child in ipairs(playerListV2:GetChildren()) do
+        if child:IsA("TextButton") then child:Destroy() end
+    end
+    local candidates = Players:GetPlayers()
+    table.sort(candidates, function(a, b)
+        return string.l
