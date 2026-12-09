@@ -1,0 +1,73 @@
+onstraint limita telas grandes.
+        scale.Scale = 1
+        main.Size = UDim2.new(0.94, 0, 0.72, 0)
+    end
+end
+updateScale()
+if workspace.CurrentCamera then
+    workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale)
+end
+
+local header = Instance.new("Frame")
+header.Size = UDim2.new(1, 0, 0, 42)
+header.BackgroundColor3 = theme.panel
+header.BackgroundTransparency = 0.40
+header.BorderSizePixel = 0
+header.Parent = main
+corner(header, 13)
+local title = label(header, "TROLL  /  PLAYER", 14, theme.text, Enum.Font.GothamBold)
+title.Position = UDim2.fromOffset(14, 0)
+title.Size = UDim2.new(1, -70, 1, 0)
+title.ZIndex = 3
+-- Área dedicada a arrastar: não cobre o botão fechar e não executa ação ao toque.
+local dragHandle = Instance.new("TextButton")
+dragHandle.Name = "DragHandle"
+dragHandle.Text = ""
+dragHandle.Size = UDim2.new(1, -46, 1, 0)
+dragHandle.Position = UDim2.new(0, 0, 0, 0)
+dragHandle.BackgroundTransparency = 1
+dragHandle.BorderSizePixel = 0
+dragHandle.AutoButtonColor = false
+dragHandle.Selectable = false
+dragHandle.ZIndex = 2
+dragHandle.Parent = header
+local close = button(header, "×", UDim2.fromOffset(32, 30), UDim2.new(1, -40, 0, 6), theme.danger)
+close.TextSize = 20
+close.ZIndex = 4
+
+local openBtn = button(gui, "ABRIR", UDim2.fromOffset(64, 42), UDim2.new(0, 12, 0.55, 0), theme.accent)
+openBtn.Name = "OpenButton"
+openBtn.Visible = false
+openBtn.TextSize = 14
+openBtn.ZIndex = 10
+close.Activated:Connect(function() main.Visible = false; openBtn.Visible = true end)
+openBtn.Activated:Connect(function() main.Visible = true; openBtn.Visible = false end)
+
+-- Arrastar apenas pela área dedicada; rastreia o toque que iniciou o gesto,
+-- evitando que outro dedo ou um clique de fechar/abrir altere a posição.
+do
+    local dragging, dragStart, startPos, activeInput = false, nil, nil, nil
+    local function stopDragging()
+        dragging, dragStart, startPos, activeInput = false, nil, nil, nil
+    end
+    dragHandle.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = main.Position
+            activeInput = input
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End and activeInput == input then
+                    stopDragging()
+                end
+            end)
+        end
+    end)
+    UserInputService.InputChanged:Connect(function(input)
+        if not dragging then return end
+        local isMouseMove = activeInput.UserInputType == Enum.UserInputType.MouseButton1
+            and input.UserInputType == Enum.UserInputType.MouseMovement
+        local isTrackedTouch = activeInput.UserInputType == Enum.UserInputType.Touch and input == activeInput
+        if isMouseMove or isTrackedTouch then
+            local delta = input.Position - dragStart
+            main.Position = UDi
