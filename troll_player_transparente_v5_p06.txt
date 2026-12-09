@@ -1,0 +1,55 @@
+ChildOfClass("Humanoid"), c and c:FindFirstChild("HumanoidRootPart")
+end
+local function requestToolV2(name, valid)
+    local backpack = localPlayer:FindFirstChildOfClass("Backpack")
+    local c = localPlayer.Character
+    if not backpack or not c then return nil end
+    local tool = backpack:FindFirstChild(name) or c:FindFirstChild(name)
+    if tool then return tool end
+    local folder = game:GetService("ReplicatedStorage"):FindFirstChild("RE")
+    local remote = folder and folder:FindFirstChild("1Too1l")
+    if not remote or not remote:IsA("RemoteFunction") then return nil end
+    task.spawn(function() pcall(function() remote:InvokeServer("PickingTools", name) end) end)
+    local untilTime = os.clock() + 5
+    repeat
+        if not valid() then return nil end
+        tool = backpack:FindFirstChild(name) or (localPlayer.Character and localPlayer.Character:FindFirstChild(name))
+        if tool then return tool end
+        task.wait(0.1)
+    until os.clock() >= untilTime
+    return nil
+end
+local function runV2(method)
+    if busyV2 then reportV2("Aguarde a tentativa terminar.") return end
+    local target = selectedPlayerV2
+    local char, hum, root = playerPartsV2(localPlayer)
+    local _, targetHum, targetRoot = playerPartsV2(target)
+    if not target or not target.Parent or not targetRoot or not targetHum then reportV2("Selecione um jogador disponivel.") return end
+    if not char or not hum or not root or hum.Health <= 0 then reportV2("Seu personagem nao esta disponivel.") return end
+    busyV2 = true
+    local saved = root.CFrame
+    local tool, toolParent, part, partState, seat1, seat2, seatState
+    local function valid()
+        return gui.Parent and target.Parent and localPlayer.Character == char and root.Parent and hum.Health > 0
+    end
+    task.spawn(function()
+        local result = "Tentativa encerrada; resultado nao confirmado."
+        local ok = pcall(function()
+            reportV2("Buscando " .. (method == "sofa" and "sofa" or "bola") .. "...")
+            tool = requestToolV2(method == "sofa" and "Couch" or "SoccerBall", valid)
+            if not tool then result = "Ferramenta nao apareceu no jogo." return end
+            toolParent = tool.Parent
+            tool.Parent = char
+            if method == "sofa" then
+                seat1, seat2 = tool:FindFirstChild("Seat1"), tool:FindFirstChild("Seat2")
+                if not seat1 or not seat2 or not seat1:IsA("Seat") or not seat2:IsA("Seat") then
+                    result = "Os assentos do sofa nao apareceram." return
+                end
+                seatState = {seat1.Disabled, seat2.Disabled}
+                seat1.Disabled = false; seat2.Disabled = false
+                reportV2("Indo ao jogador e girando com o sofa...")
+                local untilTime = os.clock() + 12
+                local captured = false
+                while valid() and os.clock() < untilTime and tool.Parent do
+                    local _, th, tr = playerPartsV2(target)
+                    if not th 
