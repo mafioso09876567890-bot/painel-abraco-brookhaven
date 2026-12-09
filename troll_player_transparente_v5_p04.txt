@@ -1,0 +1,61 @@
+ackgroundColor3 = on and theme.accent or theme.off
+            b.Text = text .. (on and "  •  ON" or "  •  OFF")
+        end
+    end)
+    return b
+end
+local function textInputRow(parent, caption, initial, apply)
+    local row = makeRow(parent, 48)
+    local t = label(row, caption, 12, theme.muted)
+    t.Position = UDim2.fromOffset(10, 0); t.Size = UDim2.new(0.54, 0, 1, 0)
+    local box = Instance.new("TextBox")
+    box.Size = UDim2.new(0.25, 0, 0, 30); box.Position = UDim2.new(0.55, 0, 0.5, -15)
+    box.BackgroundColor3 = theme.row; box.TextColor3 = theme.text; box.PlaceholderColor3 = theme.muted
+    box.Text = tostring(initial); box.ClearTextOnFocus = false; box.TextSize = 13
+    box.Font = Enum.Font.Gotham; box.Parent = row; corner(box, 7)
+    local set = button(row, "SET", UDim2.new(0.17, -6, 0, 30), UDim2.new(0.82, 0, 0.5, -15), theme.accent)
+    set.Activated:Connect(function() apply(box.Text) end)
+    box.FocusLost:Connect(function(enter) if enter then apply(box.Text) end end)
+    return box
+end
+
+-- Seleção de jogador e atualização da lista.
+local pickerRow = makeRow(trollPage, 44)
+local picker = button(pickerRow, "Selecionar jogador  ▾", UDim2.new(1, -56, 1, -8), UDim2.fromOffset(5, 4), theme.row)
+local refresh = button(pickerRow, "↻", UDim2.fromOffset(38, 34), UDim2.new(1, -44, 0, 5), theme.accent)
+refresh.TextSize = 18
+local playerList = Instance.new("Frame")
+playerList.Size = UDim2.new(1, -4, 0, 0)
+playerList.AutomaticSize = Enum.AutomaticSize.Y
+playerList.BackgroundTransparency = 1
+playerList.Visible = false
+rowOrder = rowOrder + 1
+playerList.LayoutOrder = rowOrder
+playerList.Parent = trollPage
+local listLayout = Instance.new("UIListLayout")
+listLayout.Padding = UDim.new(0, 4); listLayout.Parent = playerList
+local function rebuildPlayers()
+    for _, child in ipairs(playerList:GetChildren()) do if child:IsA("TextButton") then child:Destroy() end end
+    for _, p in ipairs(Players:GetPlayers()) do
+        if p ~= localPlayer then
+            local b = button(playerList, p.DisplayName .. "  (@" .. p.Name .. ")", UDim2.new(1, -4, 0, 34), UDim2.new(), theme.row)
+            b.TextXAlignment = Enum.TextXAlignment.Left
+            b.Activated:Connect(function()
+                selectedPlayer = p; picker.Text = p.DisplayName .. "  ▾"; playerList.Visible = false
+            end)
+        end
+    end
+    if not selectedPlayer or not selectedPlayer.Parent then
+        selectedPlayer = nil; picker.Text = "Selecionar jogador  ▾"
+    end
+end
+picker.Activated:Connect(function() playerList.Visible = not playerList.Visible end)
+refresh.Activated:Connect(rebuildPlayers)
+Players.PlayerAdded:Connect(rebuildPlayers)
+Players.PlayerRemoving:Connect(function(p) if p == selectedPlayer then selectedPlayer = nil end; rebuildPlayers() end)
+rebuildPlayers()
+
+-- TROLL V2: seleção separada da aba TROLL, com lista rolável e atualização dinâmica.
+local selectedPlayerV2
+local pickerV2Row = makeRow(trollV2Page, 44)
+local pickerV2 = button(pickerV2Row, "Selecionar jogado
