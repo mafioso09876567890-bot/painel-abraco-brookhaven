@@ -1,0 +1,47 @@
+cal offset = Vector3.new(math.cos(angle) * 2.5, 0, math.sin(angle) * 2.5)
+                    root.CFrame = CFrame.new(tr.Position + offset, tr.Position)
+                    seat1.CFrame = tr.CFrame * CFrame.new(-1.2, 0, 0)
+                    task.wait(0.05)
+                end
+                if captured and valid() then
+                    reportV2("Tentando soltar o sofa antes de mover...")
+                    local backpack = localPlayer:FindFirstChildOfClass("Backpack")
+                    if not backpack then result = "Mochila indisponivel; sofa nao movido." return end
+                    tool.Parent = backpack
+                    task.wait(0.2)
+                    if not valid() then result = "Tentativa interrompida." return end
+                    local linked = false
+                    for _, partConnected in ipairs(seat1:GetConnectedParts(true)) do
+                        if partConnected:IsDescendantOf(char) then linked = true; break end
+                    end
+                    if not linked then
+                        for _, partConnected in ipairs(seat2:GetConnectedParts(true)) do
+                            if partConnected:IsDescendantOf(char) then linked = true; break end
+                        end
+                    end
+                    local _, seatedHum, seatedRoot = playerPartsV2(target)
+                    if linked or not seatedHum or not seatedHum.SeatPart or not seatedHum.SeatPart:IsDescendantOf(tool) or not seatedRoot then
+                        result = "Sofa nao foi solto com seguranca ou jogador saiu."
+                        return
+                    end
+                    reportV2("Tentando enviar o sofa para longe...")
+                    local destY = math.max(seatedRoot.Position.Y, workspace.FallenPartsDestroyHeight + 200, 150)
+                    local destination = CFrame.new(seatedRoot.Position.X + 2500, destY, seatedRoot.Position.Z + 2500)
+                    seat1.CFrame = destination
+                    seat2.CFrame = destination * CFrame.new(2, 0, 0)
+                    task.wait(0.15)
+                    result = "Tentativa para longe enviada; efeito nao confirmado."
+                else result = "Nao confirmei que o jogador sentou." end
+            else
+                reportV2("Procurando bola do jogador...")
+                local untilTime = os.clock() + 5
+                repeat
+                    local folder = workspace:FindFirstChild("WorkspaceCom")
+                    folder = folder and folder:FindFirstChild("001_SoccerBalls")
+                    part = folder and folder:FindFirstChild("Soccer" .. localPlayer.Name)
+                    if part then break end
+                    task.wait(0.1)
+                until not valid() or os.clock() >= untilTime
+                if not part or not part:IsA("BasePart") then result = "A bola nao apareceu." return end
+                partState = {part.CanCollide, part.CanTouch, part.Anchored}
+                part.Anchored = false; part.CanCollide =
