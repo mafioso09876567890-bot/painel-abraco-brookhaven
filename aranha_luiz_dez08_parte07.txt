@@ -1,0 +1,59 @@
+"Status"
+    statusLabel.Position = UDim2.new(0, 10, 1, -48)
+    statusLabel.Size = UDim2.new(1, -20, 0, 40)
+    statusLabel.BackgroundColor3 = Color3.fromRGB(31, 39, 51)
+    statusLabel.BackgroundTransparency = 0.08
+    statusLabel.BorderSizePixel = 0
+    statusLabel.Font = Enum.Font.Gotham
+    statusLabel.Text = "Pronto. Efeitos podem ser só locais."
+    statusLabel.TextColor3 = Color3.fromRGB(204, 218, 229)
+    statusLabel.TextSize = 11
+    statusLabel.TextWrapped = true
+    statusLabel.Parent = panel
+    local statusCorner = Instance.new("UICorner")
+    statusCorner.CornerRadius = UDim.new(0, 8)
+    statusCorner.Parent = statusLabel
+    local statusPadding = Instance.new("UIPadding")
+    statusPadding.PaddingLeft = UDim.new(0, 7)
+    statusPadding.PaddingRight = UDim.new(0, 7)
+    statusPadding.Parent = statusLabel
+
+    track(globalConnections, closeButton.Activated:Connect(function()
+        panel.Visible = false
+        openButton.Visible = true
+    end))
+    track(globalConnections, openButton.Activated:Connect(function()
+        panel.Visible = true
+        openButton.Visible = false
+    end))
+    track(globalConnections, swingButton.Activated:Connect(startSwing))
+    track(globalConnections, launchButton.Activated:Connect(launchForward))
+    track(globalConnections, glideButton.Activated:Connect(startGlide))
+    track(globalConnections, crawlButton.Activated:Connect(toggleCrawl))
+    track(globalConnections, stopButton.Activated:Connect(function()
+        stopAllAbilities(true)
+    end))
+
+    track(globalConnections, titleBar.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+            or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            panelStart = panel.Position
+        end
+    end))
+    track(globalConnections, UserInputService.InputChanged:Connect(function(input)
+        if not dragging or not panel or not panel.Parent then
+            return
+        end
+        if input.UserInputType ~= Enum.UserInputType.MouseMovement
+            and input.UserInputType ~= Enum.UserInputType.Touch then
+            return
+        end
+        local delta = input.Position - dragStart
+        local camera = Workspace.CurrentCamera
+        local viewport = camera and camera.ViewportSize or Vector2.new(800, 600)
+        local width = panel.AbsoluteSize.X
+        local height = panel.AbsoluteSize.Y
+        local x = math.clamp(panelStart.X.Offset + delta.X, 0, math.max(0, viewport.X - width))
+        local y = math.clamp(panelStar
