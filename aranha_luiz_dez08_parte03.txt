@@ -1,0 +1,78 @@
+0.15)
+        anchor.CFrame = CFrame.new(result.Position)
+        anchor.Anchored = true
+        anchor.Transparency = 1
+        anchor.CanCollide = false
+        anchor.CanTouch = false
+        anchor.CanQuery = false
+        anchor.Parent = Workspace
+        swingObjects[#swingObjects + 1] = anchor
+
+        local rootAttachment = Instance.new("Attachment")
+        rootAttachment.Name = "TeiaNoJogador"
+        rootAttachment.Parent = root
+        swingObjects[#swingObjects + 1] = rootAttachment
+
+        local anchorAttachment = Instance.new("Attachment")
+        anchorAttachment.Name = "TeiaNoPonto"
+        anchorAttachment.Parent = anchor
+        swingObjects[#swingObjects + 1] = anchorAttachment
+
+        local rope = Instance.new("RopeConstraint")
+        rope.Name = "CordaDaTeiaLocal"
+        rope.Attachment0 = rootAttachment
+        rope.Attachment1 = anchorAttachment
+        rope.Length = math.max(5, (root.Position - result.Position).Magnitude)
+        rope.Visible = false
+        rope.Parent = anchor
+        swingObjects[#swingObjects + 1] = rope
+
+        local beam = Instance.new("Beam")
+        beam.Name = "VisualDaTeiaLocal"
+        beam.Attachment0 = rootAttachment
+        beam.Attachment1 = anchorAttachment
+        beam.FaceCamera = true
+        beam.Width0 = 0.075
+        beam.Width1 = 0.045
+        beam.Color = ColorSequence.new(Color3.fromRGB(130, 235, 255))
+        beam.Transparency = NumberSequence.new(0.08)
+        beam.LightEmission = 0.65
+        beam.Parent = anchor
+        swingObjects[#swingObjects + 1] = beam
+
+        swingActive = true
+        refreshButtons()
+        setStatus("Teia presa no ponto mirado. Toque de novo para soltar.")
+    end)
+
+    if not ok then
+        stopSwing()
+        setStatus(tostring(reason))
+    end
+end
+
+local function launchForward()
+    if not hasLiveCharacter() then
+        setStatus("Aguarde seu personagem aparecer.")
+        return
+    end
+
+    local ok = pcall(function()
+        local camera = Workspace.CurrentCamera
+        local look = camera and camera.CFrame.LookVector or root.CFrame.LookVector
+        local mass = math.max(root.AssemblyMass, 1)
+        root:ApplyImpulse((look * 92 + Vector3.new(0, 58, 0)) * mass)
+    end)
+    if ok then
+        setStatus("Lançamento! O impulso é local e pode variar no Brookhaven.")
+    else
+        setStatus("Não consegui aplicar o impulso agora.")
+    end
+end
+
+local function addWing(side)
+    local wing = Instance.new("WedgePart")
+    wing.Name = "AsaDeTeiaLocal"
+    wing.Size = Vector3.new(0.16, 3.4, 2.4)
+    wing.Material = Enum.Material.Neon
+    wing.Colo
