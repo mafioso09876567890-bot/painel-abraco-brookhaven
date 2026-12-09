@@ -1,0 +1,67 @@
+
+            main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        end
+    end)
+end
+
+local tabs = Instance.new("Frame")
+tabs.Name = "Sidebar"
+tabs.Position = UDim2.fromOffset(10, 52)
+tabs.Size = UDim2.fromOffset(78, 88)
+tabs.BackgroundTransparency = 1
+tabs.Parent = main
+local trollTab = button(tabs, "TROLL", UDim2.new(1, 0, 0, 40), UDim2.fromOffset(0, 0), theme.accent)
+local playerTab = button(tabs, "PLAYER", UDim2.new(1, 0, 0, 40), UDim2.fromOffset(0, 48), theme.row)
+
+local function makePage(name)
+    local page = Instance.new("ScrollingFrame")
+    page.Name = name
+    page.Position = UDim2.fromOffset(98, 52)
+    page.Size = UDim2.new(1, -108, 1, -62)
+    page.BackgroundTransparency = 1
+    page.BorderSizePixel = 0
+    page.ScrollBarThickness = 5
+    page.ScrollBarImageColor3 = theme.accent
+    page.ScrollingDirection = Enum.ScrollingDirection.Y
+    page.CanvasSize = UDim2.new()
+    page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    page.Visible = false
+    page.Parent = main
+    local layout = Instance.new("UIListLayout")
+    layout.Padding = UDim.new(0, 7)
+    layout.SortOrder = Enum.SortOrder.LayoutOrder
+    layout.Parent = page
+    return page
+end
+local trollPage, playerPage = makePage("TrollPage"), makePage("PlayerPage")
+local function showPage(which)
+    trollPage.Visible = which == trollPage
+    playerPage.Visible = which == playerPage
+    trollTab.BackgroundColor3 = which == trollPage and theme.accent or theme.row
+    playerTab.BackgroundColor3 = which == playerPage and theme.accent or theme.row
+end
+showPage(trollPage)
+trollTab.Activated:Connect(function() showPage(trollPage) end)
+playerTab.Activated:Connect(function() showPage(playerPage) end)
+
+local selectedPlayer
+local rowOrder = 0
+local function makeRow(parent, height)
+    rowOrder = rowOrder + 1
+    local row = Instance.new("Frame")
+    row.Size = UDim2.new(1, -4, 0, height or 42)
+    row.BackgroundColor3 = theme.panel
+    row.BorderSizePixel = 0
+    row.LayoutOrder = rowOrder
+    row.Parent = parent
+    corner(row, 9)
+    return row
+end
+local function statusButton(parent, text, action)
+    local row = makeRow(parent, 50)
+    local b = button(row, text, UDim2.new(1, -10, 1, -8), UDim2.fromOffset(5, 4), theme.off)
+    b.TextSize = 12
+    b.TextWrapped = true
+    local on = false
+    b.Activated:Connect(function()
+        
