@@ -1,0 +1,68 @@
+Bar.BorderSizePixel = 0
+    titleBar.Active = true
+    titleBar.Parent = panel
+
+    local title = Instance.new("TextLabel")
+    title.Name = "Titulo"
+    title.BackgroundTransparency = 1
+    title.Position = UDim2.fromOffset(11, 0)
+    title.Size = UDim2.new(1, -52, 1, 0)
+    title.Font = Enum.Font.GothamBold
+    title.Text = "TEIA • BROOKHAVEN"
+    title.TextColor3 = Color3.fromRGB(225, 245, 250)
+    title.TextSize = 14
+    title.TextXAlignment = Enum.TextXAlignment.Left
+    title.Parent = titleBar
+
+    local closeButton = Instance.new("TextButton")
+    closeButton.Name = "Fechar"
+    closeButton.Size = UDim2.fromOffset(34, 30)
+    closeButton.Position = UDim2.new(1, -38, 0, 3)
+    closeButton.BackgroundColor3 = Color3.fromRGB(65, 76, 92)
+    closeButton.BorderSizePixel = 0
+    closeButton.Font = Enum.Font.GothamBold
+    closeButton.Text = "×"
+    closeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    closeButton.TextSize = 20
+    closeButton.Parent = titleBar
+    local closeCorner = Instance.new("UICorner")
+    closeCorner.CornerRadius = UDim.new(0, 8)
+    closeCorner.Parent = closeButton
+
+    openButton = Instance.new("TextButton")
+    openButton.Name = "AbrirPainel"
+    openButton.Size = UDim2.fromOffset(48, 38)
+    openButton.Position = UDim2.fromOffset(12, 68)
+    openButton.BackgroundColor3 = Color3.fromRGB(28, 125, 145)
+    openButton.BorderSizePixel = 0
+    openButton.Font = Enum.Font.GothamBold
+    openButton.Text = "WEB"
+    openButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    openButton.TextSize = 13
+    openButton.Visible = false
+    openButton.Parent = screenGui
+    local openCorner = Instance.new("UICorner")
+    openCorner.CornerRadius = UDim.new(0, 10)
+    openCorner.Parent = openButton
+
+    local buttonList = Instance.new("Frame")
+    buttonList.Name = "Botoes"
+    buttonList.BackgroundTransparency = 1
+    buttonList.Position = UDim2.fromOffset(10, 44)
+    buttonList.Size = UDim2.new(1, -20, 0, 194)
+    buttonList.Parent = panel
+
+    local layout = Instance.new("UIListLayout")
+    layout.Padding = UDim.new(0, 5)
+    layout.SortOrder = Enum.SortOrder.LayoutOrder
+    layout.Parent = buttonList
+
+    swingButton = makeButton(buttonList, "Teia: balançar", 1)
+    launchButton = makeButton(buttonList, "Lançar-se", 2)
+    glideButton = makeButton(buttonList, "Planar: asas de teia", 3)
+    crawlButton = makeButton(buttonList, "Rastejo (R15): testar", 4)
+    stopButton = makeButton(buttonList, "PARAR TUDO", 5)
+    stopButton.BackgroundColor3 = Color3.fromRGB(132, 58, 61)
+
+    statusLabel = Instance.new("TextLabel")
+    statusLabel.Name = 
