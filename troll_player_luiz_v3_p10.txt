@@ -1,0 +1,45 @@
+ertical > 0 then vertical = 0 end
+    if input.KeyCode == Enum.KeyCode.LeftControl and vertical < 0 then vertical = 0 end
+end)
+local function stopFly()
+    if flyConnection then flyConnection:Disconnect(); flyConnection = nil end
+    if flyVelocity then flyVelocity:Destroy(); flyVelocity = nil end
+    if flyGyro then flyGyro:Destroy(); flyGyro = nil end
+    local _, hum = getCharacter(localPlayer)
+    if hum then hum.PlatformStand = oldPlatformStand or false; hum:ChangeState(Enum.HumanoidStateType.GettingUp) end
+end
+statusButton(playerPage, "C-Fly (joystick + subir/descer)", function(enable)
+    local _, hum, root = getCharacter(localPlayer)
+    if enable then
+        if not hum or not root then return false end
+        oldPlatformStand = hum.PlatformStand
+        hum.PlatformStand = true
+        flyVelocity = Instance.new("BodyVelocity")
+        flyVelocity.MaxForce = Vector3.new(1e6, 1e6, 1e6)
+        flyVelocity.P = 1e4
+        flyVelocity.Velocity = Vector3.zero
+        flyVelocity.Parent = root
+        flyGyro = Instance.new("BodyGyro")
+        flyGyro.MaxTorque = Vector3.new(1e6, 1e6, 1e6)
+        flyGyro.P = 1e4
+        flyGyro.CFrame = workspace.CurrentCamera.CFrame
+        flyGyro.Parent = root
+        flyConnection = RunService.RenderStepped:Connect(function()
+            local camera = workspace.CurrentCamera
+            if not camera or not flyVelocity or not root.Parent then stopFly(); return end
+            local dir = hum.MoveDirection
+            local horizontal = Vector3.new(dir.X, 0, dir.Z)
+            flyVelocity.Velocity = horizontal * flySpeed + Vector3.new(0, vertical * flySpeed, 0)
+            flyGyro.CFrame = CFrame.lookAt(root.Position, root.Position + camera.CFrame.LookVector)
+        end)
+    else
+        stopFly()
+    end
+end)
+
+-- Ao reaparecer, encerra o voo antigo para evitar instâncias órfãs.
+localPlayer.CharacterAdded:Connect(function()
+    if flyConnection or flyVelocity or flyGyro then stopFly() end
+end)
+
+print("Troll / Player V3 carregado.")
