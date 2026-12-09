@@ -1,0 +1,71 @@
+ower(a.DisplayName .. a.Name) < string.lower(b.DisplayName .. b.Name)
+    end)
+    for _, p in ipairs(candidates) do
+        if p ~= localPlayer then
+            local b = button(playerListV2, p.DisplayName .. "  (@" .. p.Name .. ")", UDim2.new(1, -8, 0, 34), UDim2.new(), theme.row)
+            b.TextXAlignment = Enum.TextXAlignment.Left
+            b.LayoutOrder = #playerListV2:GetChildren()
+            b.Activated:Connect(function()
+                selectedPlayerV2 = p
+                pickerV2.Text = p.DisplayName .. "  ▾"
+                playerListV2.Visible = false
+            end)
+        end
+    end
+    if not selectedPlayerV2 or not selectedPlayerV2.Parent then
+        selectedPlayerV2 = nil
+        pickerV2.Text = "Selecionar jogador  ▾"
+    end
+end
+pickerV2.Activated:Connect(function()
+    playerListV2.Visible = not playerListV2.Visible
+    if playerListV2.Visible then rebuildPlayersV2() end
+end)
+refreshV2.Activated:Connect(rebuildPlayersV2)
+Players.PlayerAdded:Connect(rebuildPlayersV2)
+Players.PlayerRemoving:Connect(function(p)
+    if p == selectedPlayerV2 then
+        selectedPlayerV2 = nil
+        pickerV2.Text = "Selecionar jogador  ▾"
+    end
+    rebuildPlayersV2()
+end)
+rebuildPlayersV2()
+
+-- TROLL V2: tentativas experimentais para Brookhaven.
+local statusRowV2 = makeRow(trollV2Page, 42)
+local statusV2 = label(statusRowV2, "Escolha um jogador e um metodo.", 11, theme.muted)
+statusV2.Size = UDim2.new(1, -12, 1, -4)
+statusV2.Position = UDim2.fromOffset(6, 2)
+statusV2.TextWrapped = true
+local function reportV2(text) statusV2.Text = text end
+local busyV2 = false
+local function playerPartsV2(p)
+    local c = p and p.Character
+    return c, c and c:FindFirstChildOfClass("Humanoid"), c and c:FindFirstChild("HumanoidRootPart")
+end
+local function requestToolV2(name, valid)
+    local backpack = localPlayer:FindFirstChildOfClass("Backpack")
+    local c = localPlayer.Character
+    if not backpack or not c then return nil end
+    local tool = backpack:FindFirstChild(name) or c:FindFirstChild(name)
+    if tool then return tool end
+    local folder = game:GetService("ReplicatedStorage"):FindFirstChild("RE")
+    local remote = folder and folder:FindFirstChild("1Too1l")
+    if not remote or not remote:IsA("RemoteFunction") then return nil end
+    task.spawn(function() pcall(function() remote:InvokeServer("PickingTools", name) end) end)
+    local untilTime = os.clock() + 5
+    repeat
+        if not valid() then return nil end
+        tool = backpack:FindFirstChild(name) or (localPlayer.Character and localPlayer.Character:FindFirstChild(name))
+        if tool then return tool end
+        task.wait(0.1)
+    until os.clock() >= untilTime
+    return nil
+end
+local function runV2(method)
+    if busyV2 then reportV2("Aguarde a tentativa terminar.") return end
+    local target = selectedPlayerV2
+    local char, hum, root = playerPartsV2(localPlayer)
+    local _, targetHum, targetRoot = playerPartsV2(target)
+    if not target or not target.Parent or not targe
