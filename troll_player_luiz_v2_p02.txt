@@ -1,0 +1,58 @@
+tance.new("UISizeConstraint")
+sizeConstraint.MinSize = Vector2.new(300, 250)
+sizeConstraint.MaxSize = Vector2.new(760, 560)
+sizeConstraint.Parent = main
+corner(main, 13)
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(57, 58, 69)
+stroke.Thickness = 1
+stroke.Parent = main
+
+local function updateScale()
+    local camera = workspace.CurrentCamera
+    if camera then
+        -- A proporção acompanha o viewport; o UISizeConstraint limita telas grandes.
+        scale.Scale = 1
+        main.Size = UDim2.new(0.94, 0, 0.72, 0)
+        main.Position = UDim2.new(0.5, 0, 0.5, 0)
+    end
+end
+updateScale()
+if workspace.CurrentCamera then
+    workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale)
+end
+
+local header = Instance.new("Frame")
+header.Size = UDim2.new(1, 0, 0, 42)
+header.BackgroundColor3 = theme.panel
+header.BorderSizePixel = 0
+header.Parent = main
+corner(header, 13)
+local title = label(header, "TROLL  /  PLAYER", 14, theme.text, Enum.Font.GothamBold)
+title.Position = UDim2.fromOffset(14, 0)
+title.Size = UDim2.new(1, -70, 1, 0)
+local close = button(header, "×", UDim2.fromOffset(32, 30), UDim2.new(1, -40, 0, 6), theme.danger)
+close.TextSize = 20
+
+local openBtn = button(gui, "ABRIR", UDim2.fromOffset(64, 42), UDim2.new(0, 12, 0.55, 0), theme.accent)
+openBtn.Name = "OpenButton"
+openBtn.Visible = false
+openBtn.TextSize = 14
+openBtn.ZIndex = 10
+close.Activated:Connect(function() main.Visible = false; openBtn.Visible = true end)
+openBtn.Activated:Connect(function() main.Visible = true; openBtn.Visible = false end)
+
+-- Arrastar pelo cabeçalho (mouse ou toque).
+do
+    local dragging, dragStart, startPos, activeInput = false, nil, nil, nil
+    header.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true; dragStart = input.Position; startPos = main.Position; activeInput = input
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then dragging = false end
+            end)
+        end
+    end)
+    UserInputService.InputChanged:Connect(function(input)
+        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+            local delta = input.Position - dragStart
