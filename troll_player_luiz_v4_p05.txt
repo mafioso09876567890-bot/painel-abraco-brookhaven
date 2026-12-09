@@ -1,0 +1,76 @@
+), theme.off)
+refreshV2.TextSize = 18
+local playerListV2 = Instance.new("ScrollingFrame")
+playerListV2.Name = "TrollV2PlayerList"
+playerListV2.Size = UDim2.new(1, -4, 0, 132)
+playerListV2.BackgroundColor3 = theme.panel
+playerListV2.BorderSizePixel = 0
+playerListV2.ScrollBarThickness = 4
+playerListV2.ScrollBarImageColor3 = theme.muted
+playerListV2.ScrollingDirection = Enum.ScrollingDirection.Y
+playerListV2.CanvasSize = UDim2.new()
+playerListV2.AutomaticCanvasSize = Enum.AutomaticSize.Y
+playerListV2.Visible = false
+rowOrder = rowOrder + 1
+playerListV2.LayoutOrder = rowOrder
+playerListV2.Parent = trollV2Page
+corner(playerListV2, 8)
+local playerListV2Layout = Instance.new("UIListLayout")
+playerListV2Layout.Padding = UDim.new(0, 4)
+playerListV2Layout.SortOrder = Enum.SortOrder.LayoutOrder
+playerListV2Layout.Parent = playerListV2
+local function rebuildPlayersV2()
+    for _, child in ipairs(playerListV2:GetChildren()) do
+        if child:IsA("TextButton") then child:Destroy() end
+    end
+    local candidates = Players:GetPlayers()
+    table.sort(candidates, function(a, b)
+        return string.lower(a.DisplayName .. a.Name) < string.lower(b.DisplayName .. b.Name)
+    end)
+    for _, p in ipairs(candidates) do
+        if p ~= localPlayer then
+            local b = button(playerListV2, p.DisplayName .. "  (@" .. p.Name .. ")", UDim2.new(1, -8, 0, 34), UDim2.new(), theme.row)
+            b.TextXAlignment = Enum.TextXAlignment.Left
+            b.LayoutOrder = #playerListV2:GetChildren()
+            b.Activated:Connect(function()
+                selectedPlayerV2 = p
+                pickerV2.Text = p.DisplayName .. "  ▾"
+                playerListV2.Visible = false
+            end)
+        end
+    end
+    if not selectedPlayerV2 or not selectedPlayerV2.Parent then
+        selectedPlayerV2 = nil
+        pickerV2.Text = "Selecionar jogador  ▾"
+    end
+end
+pickerV2.Activated:Connect(function()
+    playerListV2.Visible = not playerListV2.Visible
+    if playerListV2.Visible then rebuildPlayersV2() end
+end)
+refreshV2.Activated:Connect(rebuildPlayersV2)
+Players.PlayerAdded:Connect(rebuildPlayersV2)
+Players.PlayerRemoving:Connect(function(p)
+    if p == selectedPlayerV2 then
+        selectedPlayerV2 = nil
+        pickerV2.Text = "Selecionar jogador  ▾"
+    end
+    rebuildPlayersV2()
+end)
+rebuildPlayersV2()
+
+-- TROLL V2: tentativas experimentais para Brookhaven.
+local statusRowV2 = makeRow(trollV2Page, 42)
+local statusV2 = label(statusRowV2, "Escolha um jogador e um metodo.", 11, theme.muted)
+statusV2.Size = UDim2.new(1, -12, 1, -4)
+statusV2.Position = UDim2.fromOffset(6, 2)
+statusV2.TextWrapped = true
+local function reportV2(text) statusV2.Text = text end
+local busyV2 = false
+local function playerPartsV2(p)
+    local c = p and p.Character
+    return c, c and c:FindFirstChildOfClass("Humanoid"), c and c:FindFirstChild("HumanoidRootPart")
+end
+local function requestToolV2(name, valid)
+    local backpack = localPlayer:FindFirstChildOfClass("Backpack")
+    local c = local
