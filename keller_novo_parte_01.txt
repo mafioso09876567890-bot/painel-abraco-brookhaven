@@ -1,0 +1,93 @@
+-- Abertura inspirada nos raios do Game Space. Nao e o video original.
+do
+    local player = game:GetService("Players").LocalPlayer
+    local playerGui = player:FindFirstChildOfClass("PlayerGui") or player:WaitForChild("PlayerGui", 5)
+    if playerGui then
+        local TweenService = game:GetService("TweenService")
+        local gui = Instance.new("ScreenGui")
+        gui.Name = "KellerIntro"
+        gui.IgnoreGuiInset = true
+        gui.ResetOnSpawn = false
+        gui.DisplayOrder = 100
+        gui.Parent = playerGui
+        local fundo = Instance.new("Frame")
+        fundo.Size = UDim2.fromScale(1, 1)
+        fundo.BackgroundColor3 = Color3.fromRGB(2, 2, 4)
+        fundo.BorderSizePixel = 0
+        fundo.ClipsDescendants = true
+        fundo.Parent = gui
+        for i = 1, 20 do
+            local angle = (i / 20) * math.pi * 2
+            local linha = Instance.new("Frame")
+            linha.AnchorPoint = Vector2.new(0.5, 0.5)
+            linha.Position = UDim2.fromScale(0.5, 0.5)
+            linha.Size = UDim2.fromOffset(3, 3)
+            linha.BorderSizePixel = 0
+            linha.BackgroundColor3 = i % 5 == 0 and Color3.fromRGB(185, 18, 38) or Color3.fromRGB(225, 225, 235)
+            linha.BackgroundTransparency = 0.12 + (i % 3) * 0.12
+            linha.Rotation = math.deg(angle)
+            linha.Parent = fundo
+            TweenService:Create(linha, TweenInfo.new(1.05, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+                Position = UDim2.fromScale(0.5 + math.cos(angle) * 0.8, 0.5 + math.sin(angle) * 0.8),
+                Size = UDim2.fromOffset(230, 2 + i % 3),
+                BackgroundTransparency = 1,
+            }):Play()
+        end
+        task.wait(0.95)
+        local titulo = Instance.new("TextLabel")
+        titulo.Size = UDim2.fromScale(0.85, 0.2)
+        titulo.Position = UDim2.fromScale(0.075, 0.4)
+        titulo.BackgroundTransparency = 1
+        titulo.Text = "KILLER HUB"
+        titulo.Font = Enum.Font.GothamBlack
+        titulo.TextColor3 = Color3.fromRGB(245, 245, 250)
+        titulo.TextScaled = true
+        titulo.TextTransparency = 1
+        titulo.Parent = fundo
+        local limite = Instance.new("UITextSizeConstraint")
+        limite.MaxTextSize = 60
+        limite.Parent = titulo
+        TweenService:Create(titulo, TweenInfo.new(0.45), {TextTransparency = 0}):Play()
+        task.wait(1.35)
+        TweenService:Create(titulo, TweenInfo.new(0.4), {TextTransparency = 1}):Play()
+        TweenService:Create(fundo, TweenInfo.new(0.4), {BackgroundTransparency = 1}):Play()
+        task.wait(0.45)
+        gui:Destroy()
+    end
+end
+
+-- Tela de key local. Nao e uma protecao contra copia do codigo.
+do
+    local players = game:GetService("Players")
+    local player = players.LocalPlayer
+    local guiParent = player:FindFirstChildOfClass("PlayerGui") or player:WaitForChild("PlayerGui", 5)
+    if not guiParent then return end
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "KellerKeyScreen"
+    gui.ResetOnSpawn = false
+    gui.Parent = guiParent
+    local panel = Instance.new("Frame")
+    panel.Size = UDim2.new(0, 280, 0, 172)
+    panel.AnchorPoint = Vector2.new(0.5, 0.5)
+    panel.Position = UDim2.new(0.5, 0, 0.5, 0)
+    panel.BackgroundColor3 = Color3.fromRGB(30, 23, 45)
+    panel.BackgroundTransparency = 0.12
+    panel.BorderSizePixel = 0
+    panel.Parent = gui
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 12)
+    corner.Parent = panel
+    local border = Instance.new("UIStroke")
+    border.Color = Color3.fromRGB(153, 87, 255)
+    border.Thickness = 2
+    border.Parent = panel
+    local title = Instance.new("TextLabel")
+    title.Size = UDim2.new(1, -20, 0, 35)
+    title.Position = UDim2.new(0, 10, 0, 7)
+    title.BackgroundTransparency = 1
+    title.Font = Enum.Font.GothamBold
+    title.Text = "KELLER HUB - KEY"
+    title.TextColor3 = Color3.fromRGB(244, 238, 255)
+    title.TextSize = 16
+    title.Parent = panel
+    local entry = Instance.new("Text
