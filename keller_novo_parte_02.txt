@@ -1,0 +1,79 @@
+Box")
+    entry.Size = UDim2.new(1, -24, 0, 37)
+    entry.Position = UDim2.new(0, 12, 0, 49)
+    entry.BackgroundColor3 = Color3.fromRGB(52, 38, 73)
+    entry.BorderSizePixel = 0
+    entry.ClearTextOnFocus = false
+    entry.Font = Enum.Font.Gotham
+    entry.PlaceholderText = "Digite a key"
+    entry.PlaceholderColor3 = Color3.fromRGB(177, 163, 199)
+    entry.Text = ""
+    entry.TextColor3 = Color3.fromRGB(244, 238, 255)
+    entry.TextSize = 14
+    entry.Parent = panel
+    local entryCorner = Instance.new("UICorner")
+    entryCorner.CornerRadius = UDim.new(0, 7)
+    entryCorner.Parent = entry
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1, -24, 0, 36)
+    button.Position = UDim2.new(0, 12, 0, 94)
+    button.BackgroundColor3 = Color3.fromRGB(126, 64, 197)
+    button.BorderSizePixel = 0
+    button.Font = Enum.Font.GothamBold
+    button.Text = "Entrar"
+    button.TextColor3 = Color3.fromRGB(255, 255, 255)
+    button.TextSize = 14
+    button.Parent = panel
+    local buttonCorner = Instance.new("UICorner")
+    buttonCorner.CornerRadius = UDim.new(0, 7)
+    buttonCorner.Parent = button
+    local feedback = Instance.new("TextLabel")
+    feedback.Size = UDim2.new(1, -24, 0, 20)
+    feedback.Position = UDim2.new(0, 12, 0, 138)
+    feedback.BackgroundTransparency = 1
+    feedback.Font = Enum.Font.Gotham
+    feedback.Text = ""
+    feedback.TextColor3 = Color3.fromRGB(255, 130, 155)
+    feedback.TextSize = 12
+    feedback.Parent = panel
+    local accepted = Instance.new("BindableEvent")
+    local done = false
+    button.Activated:Connect(function()
+        if done then return end
+        if entry.Text == "Killer" then
+            done = true
+            accepted:Fire()
+        else
+            feedback.Text = "Key incorreta. Tente novamente."
+        end
+    end)
+    accepted.Event:Wait()
+    gui:Destroy()
+    accepted:Destroy()
+end
+
+-- Hub mobile independente, inspirado em um visual roxo.
+-- Não é o Poderoso original. Nenhum loader remoto é executado automaticamente.
+-- Compatibilidade: Roblox Lua/Luau com APIs de executor opcionais (tratadas com pcall).
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local Lighting = game:GetService("Lighting")
+local LocalPlayer = Players.LocalPlayer
+
+local IMAGE_PART_URLS = {
+    "https://raw.githubusercontent.com/mafioso09876567890-bot/painel-abraco-brookhaven/main/keller_gojo_background_v2_01.txt",
+    "https://raw.githubusercontent.com/mafioso09876567890-bot/painel-abraco-brookhaven/main/keller_gojo_background_v2_02.txt",
+    "https://raw.githubusercontent.com/mafioso09876567890-bot/painel-abraco-brookhaven/main/keller_gojo_background_v2_03.txt",
+    "https://raw.githubusercontent.com/mafioso09876567890-bot/painel-abraco-brookhaven/main/keller_gojo_background_v2_04.txt",
+    "https://raw.githubusercontent.com/mafioso09876567890-bot/painel-abraco-brookhaven/main/keller_gojo_background_v2_05.txt",
+    "https://raw.githubusercontent.com/mafioso09876567890-bot/painel-abraco-brookhaven/main/keller_gojo_background_v2_06.txt",
+    "https://raw.githubusercontent.com/mafioso09876567890-bot/painel-abraco-brookhaven/main/keller_gojo_background_v2_07.txt",
+    "https://raw.githubusercontent.com/mafioso09876567890-bot/painel-abraco-brookhaven/main/keller_gojo_background_v2_08.txt",
+    "https://raw.githubusercontent.com/mafioso09876567890-bot/painel-abraco-brookhaven/main/keller_gojo_background_v2_09.txt",
+    "https://raw.githubusercontent.com/mafioso09876567890-bot/painel-abraco-brookhaven/main/keller_gojo_background_v2_10.txt",
+    "https://raw.githubusercontent.com/mafioso09876567890-bot/painel-abraco-brookhaven/main/keller_gojo_background_v2_11.txt",
+    "https://raw.githubusercontent.com/mafioso09876567890-bot/painel-abraco-brookhaven/main/keller_gojo_background_v2_12.txt",
+}
+local INFINITE_YIELD_URL = "https://raw.githubusercontent.com/mafioso09876567890-bot/painel-abra

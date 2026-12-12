@@ -1,0 +1,130 @@
+co-brookhaven/main/iy_gojo_sofa_giro_v4.lua"
+local IMAGE_FILE = "keller_gojo_background_v2.jpg"
+
+local COLORS = {
+    background = Color3.fromRGB(20, 16, 31),
+    panel = Color3.fromRGB(30, 23, 45),
+    panel2 = Color3.fromRGB(42, 32, 61),
+    purple = Color3.fromRGB(153, 87, 255),
+    pink = Color3.fromRGB(225, 91, 255),
+    text = Color3.fromRGB(244, 238, 255),
+    muted = Color3.fromRGB(177, 163, 199),
+    green = Color3.fromRGB(102, 226, 163),
+}
+
+local function safeCall(callback, ...)
+    if type(callback) ~= "function" then
+        return false, "função indisponível"
+    end
+    return pcall(callback, ...)
+end
+
+local function make(className, properties, parent)
+    local object = Instance.new(className)
+    for key, value in pairs(properties or {}) do
+        object[key] = value
+    end
+    object.Parent = parent
+    return object
+end
+
+local function round(parent, radius)
+    make("UICorner", {CornerRadius = UDim.new(0, radius or 8)}, parent)
+end
+
+local function label(parent, text, size, position, textSize, color)
+    return make("TextLabel", {
+        BackgroundTransparency = 1,
+        Size = size,
+        Position = position,
+        Font = Enum.Font.Gotham,
+        Text = text,
+        TextColor3 = color or COLORS.text,
+        TextSize = textSize or 13,
+        TextWrapped = true,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        TextYAlignment = Enum.TextYAlignment.Center,
+    }, parent)
+end
+
+local function button(parent, text, height, callback)
+    local item = make("TextButton", {
+        Size = UDim2.new(1, 0, 0, height or 34),
+        BackgroundColor3 = COLORS.panel2,
+        BorderSizePixel = 0,
+        AutoButtonColor = true,
+        Font = Enum.Font.GothamMedium,
+        Text = text,
+        TextColor3 = COLORS.text,
+        TextSize = 12,
+        TextWrapped = true,
+    }, parent)
+    round(item, 7)
+    item.Activated:Connect(function()
+        if callback then
+            local ok, err = pcall(callback)
+            if not ok then
+                warn("Keller Hub: " .. tostring(err))
+            end
+        end
+    end)
+    return item
+end
+
+local function textBox(parent, placeholder, initial)
+    local box = make("TextBox", {
+        Size = UDim2.new(1, 0, 0, 34),
+        BackgroundColor3 = COLORS.panel2,
+        BorderSizePixel = 0,
+        ClearTextOnFocus = false,
+        Font = Enum.Font.Gotham,
+        PlaceholderText = placeholder,
+        PlaceholderColor3 = COLORS.muted,
+        Text = initial or "",
+        TextColor3 = COLORS.text,
+        TextSize = 12,
+    }, parent)
+    round(box, 7)
+    return box
+end
+
+local screenGui = make("ScreenGui", {
+    Name = "KellerHubGojoNovo",
+    ResetOnSpawn = false,
+    IgnoreGuiInset = false,
+    ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+}, nil)
+local parentGui = (LocalPlayer and LocalPlayer:FindFirstChildOfClass("PlayerGui"))
+if not parentGui then
+    parentGui = LocalPlayer and LocalPlayer:WaitForChild("PlayerGui", 5)
+end
+if not parentGui then
+    warn("Keller Hub: PlayerGui indisponível.")
+    screenGui:Destroy()
+    return
+end
+screenGui.Parent = parentGui
+
+local window = make("Frame", {
+    Name = "MainPanel",
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.new(0.5, 0, 0.5, 0),
+    Size = UDim2.new(0.9, 0, 0.72, 0),
+    BackgroundColor3 = COLORS.background,
+    BackgroundTransparency = 0.18,
+    BorderSizePixel = 0,
+    ClipsDescendants = false,
+}, screenGui)
+round(window, 12)
+-- Letras brancas sem brilho nas paginas presentes e futuras.
+local function letrasBrancas(obj)
+    if not (obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox")) then return end
+    local branco = Color3.fromRGB(255, 255, 255)
+    obj.TextColor3 = branco
+    obj.TextStrokeTransparency = 1
+    obj:GetPropertyChangedSignal("TextColor3"):Connect(function()
+        if obj.TextColor3 ~= branco then obj.TextColor3 = branco end
+    end)
+end
+window.DescendantAdded:Connect(letrasBrancas)
+make("UISizeConstraint", {MinSize = Vector2.new(280, 260), MaxSize 
