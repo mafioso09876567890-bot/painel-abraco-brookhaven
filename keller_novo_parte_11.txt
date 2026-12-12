@@ -1,0 +1,56 @@
+   if type(compiler) ~= "function" then
+                setStatus("loadstring indisponível neste executor", false)
+                return
+            end
+            if not httpOk or type(source) ~= "string" or source == "" then
+                setStatus("Não foi possível baixar o loader", false)
+                return
+            end
+            local compileOk, chunk = pcall(compiler, source)
+            if not compileOk or type(chunk) ~= "function" then
+                setStatus("Falha ao preparar o loader", false)
+                return
+            end
+            local runOk, err = pcall(chunk)
+            if runOk then
+                setStatus("Loader iniciado", true)
+            else
+                setStatus("Falha ao iniciar: " .. tostring(err), false)
+            end
+        end)
+        label(pageHost, "O resultado depende do executor e da disponibilidade do endereço remoto.", UDim2.new(1, 0, 0, 42), nil, 11, COLORS.muted)
+    end
+end
+
+local tabNames = {"Início", "Player", "Jogadores", "Visual", "Infinite Yield"}
+for index, name in ipairs(tabNames) do
+    local tab = button(sidebar, name, name == "Infinite Yield" and 42 or 34, function()
+        openPage(name)
+    end)
+    tab.LayoutOrder = index
+    tab.BackgroundTransparency = 0.20
+    tab.TextSize = 10
+    local brilhoAba = make("UIStroke", {
+        Name = "BrilhoRoxoDaAba",
+        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+        Color = Color3.fromRGB(190, 86, 255),
+        Thickness = 2.5,
+        Transparency = 0.10,
+    }, tab)
+    TweenService:Create(brilhoAba, TweenInfo.new(1.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
+        Color = Color3.fromRGB(235, 165, 255),
+        Thickness = 3.5,
+        Transparency = 0.02,
+    }):Play()
+end
+openPage("Início")
+
+-- Ao remover o hub, restaura a iluminação e limpa ESP. Evita conexões/efeitos órfãos.
+screenGui.AncestryChanged:Connect(function(_, newParent)
+    if newParent == nil then
+        setFullbright(false)
+        setEsp(false)
+        pcall(function() outlineTween:Cancel() end)
+        pcall(function() artTween:Cancel() end)
+    end
+end)

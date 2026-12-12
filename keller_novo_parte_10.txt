@@ -1,0 +1,79 @@
+     return
+            end
+            humanoid.WalkSpeed = math.clamp(speed, 0, 200)
+            if humanoid.UseJumpPower then
+                humanoid.JumpPower = math.clamp(jump, 0, 200)
+            else
+                humanoid.JumpHeight = math.clamp(jump, 0, 200)
+            end
+            setStatus("Velocidade e pulo aplicados", true)
+        end)
+        button(pageHost, "Resetar para 16 / 50", 34, function()
+            speedBox.Text = "16"
+            jumpBox.Text = "50"
+            local humanoid = currentHumanoid()
+            if humanoid then
+                humanoid.WalkSpeed = 16
+                if humanoid.UseJumpPower then
+                    humanoid.JumpPower = 50
+                else
+                    humanoid.JumpHeight = 7.2
+                end
+            end
+            setStatus("Valores padrão restaurados", true)
+        end)
+    elseif pageName == "Jogadores" then
+        pageHeading("Jogadores", "Digite parte do nome ou do nome de exibição.")
+        local playerBox = textBox(pageHost, "Nome do jogador", "")
+        button(pageHost, "Ir até jogador", 36, function()
+            local query = string.lower(playerBox.Text:gsub("^%s+", ""):gsub("%s+$", ""))
+            if query == "" then
+                setStatus("Digite um nome primeiro", false)
+                return
+            end
+            local target = nil
+            for _, player in ipairs(Players:GetPlayers()) do
+                if player ~= LocalPlayer and (string.find(string.lower(player.Name), query, 1, true) or string.find(string.lower(player.DisplayName), query, 1, true)) then
+                    target = player
+                    break
+                end
+            end
+            local myCharacter = LocalPlayer.Character
+            local targetCharacter = target and target.Character
+            local myRoot = myCharacter and myCharacter:FindFirstChild("HumanoidRootPart")
+            local targetRoot = targetCharacter and targetCharacter:FindFirstChild("HumanoidRootPart")
+            if not myRoot or not targetRoot then
+                setStatus("Jogador não encontrado ou personagem indisponível", false)
+                return
+            end
+            myRoot.CFrame = targetRoot.CFrame * CFrame.new(0, 0, 3)
+            setStatus("Teleportado até " .. target.Name, true)
+        end)
+        label(pageHost, "A busca escolhe a primeira correspondência parcial encontrada.", UDim2.new(1, 0, 0, 42), nil, 11, COLORS.muted)
+    elseif pageName == "Visual" then
+        pageHeading("Visual", "Opções locais; desligue para restaurar.")
+        local fullbright = false
+        local fullbrightButton
+        fullbrightButton = button(pageHost, "Fullbright: desligado", 36, function()
+            fullbright = not fullbright
+            setFullbright(fullbright)
+            fullbrightButton.Text = "Fullbright: " .. (fullbright and "ligado" or "desligado")
+            setStatus(fullbright and "Fullbright ligado" or "Iluminação restaurada", true)
+        end)
+        local espButton
+        espButton = button(pageHost, "ESP de nomes: desligado", 36, function()
+            espEnabled = not espEnabled
+            setEsp(espEnabled)
+            espButton.Text = "ESP de nomes: " .. (espEnabled and "ligado" or "desligado")
+            setStatus(espEnabled and "ESP local ligado" or "ESP removido", true)
+        end)
+        label(pageHost, "O ESP usa BillboardGui local e marca nomes acima dos personagens.", UDim2.new(1, 0, 0, 46), nil, 11, COLORS.muted)
+    elseif pageName == "Infinite Yield" then
+        pageHeading("Infinite Yield", "Loader remoto definido no script.")
+        label(pageHost, "O loader não é iniciado sozinho. Toque abaixo para tentar carregar.", UDim2.new(1, 0, 0, 48), nil, 11, COLORS.muted)
+        button(pageHost, "Carregar Infinite Yield", 38, function()
+            local httpOk, source = safeCall(function()
+                return game:HttpGet(INFINITE_YIELD_URL)
+            end)
+            local compiler = loadstring
+         
