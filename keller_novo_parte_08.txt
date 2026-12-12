@@ -1,0 +1,115 @@
+RHJT1Pri01cTjV4ai554rOcU7VKML+a1rHrjYxAG6ninZxkUP0J//2Q==]==]
+    local ok = pcall(write, "keller_botao_azul.jpg", decodeBase64(data))
+    if not ok then return end
+    local assetOk, imagePath = pcall(asset, "keller_botao_azul.jpg")
+    if not assetOk or type(imagePath) ~= "string" then return end
+    local face = make("ImageLabel", {
+        Name = "ImagemBotaoAbrir",
+        Size = UDim2.new(1, 0, 1, 0),
+        BackgroundTransparency = 1,
+        Image = imagePath,
+        ScaleType = Enum.ScaleType.Crop,
+        Active = false,
+    }, reopenButton)
+    round(face, 12)
+    reopenButton.Text = ""
+end)
+
+local function fetchGojoImage()
+    local httpGet = function(url)
+        return game:HttpGet(url)
+    end
+    local chunks = {}
+    for _, url in ipairs(IMAGE_PART_URLS) do
+        local ok, text = safeCall(httpGet, url)
+        if not ok or type(text) ~= "string" then
+            return false, "não foi possível baixar a arte"
+        end
+        text = text:gsub("\r", "")
+        text = text:gsub("^.-\n", "", 1)
+        text = text:gsub("https?://[^\n]*", "")
+        text = text:gsub("%s", "")
+        chunks[#chunks + 1] = text
+    end
+    local write = writefile
+    local asset = getcustomasset or getsynasset
+    if type(write) ~= "function" or type(asset) ~= "function" then
+        return false, "este executor não oferece writefile/getcustomasset"
+    end
+    local bytes = decodeBase64(table.concat(chunks))
+    if #bytes < 100 then
+        return false, "dados da imagem inválidos"
+    end
+    local writeOk = pcall(write, IMAGE_FILE, bytes)
+    if not writeOk then
+        return false, "não foi possível salvar a imagem local"
+    end
+    local assetOk, assetPath = pcall(asset, IMAGE_FILE)
+    if not assetOk or type(assetPath) ~= "string" then
+        return false, "não foi possível abrir a imagem local"
+    end
+    gojoImage.Image = assetPath
+    pageArtwork.Image = assetPath
+    pageArtwork.Visible = true
+    pageShade.Visible = true
+    pageHost.BackgroundTransparency = 0.45
+    gojoFallback.Visible = false
+    return true
+end
+
+task.spawn(function()
+    local ok, message = fetchGojoImage()
+    if not ok then
+        -- Fallback sem APIs locais de imagem: mantém o painel legível e funcional.
+        pageArtwork.Visible = false
+        pageShade.Visible = false
+        pageHost.BackgroundTransparency = 0
+        setStatus("Arte Gojo indisponível: " .. tostring(message), false)
+    end
+end)
+
+local function clearPage()
+    for _, child in ipairs(pageHost:GetChildren()) do
+        if child ~= pageLayout and not child:IsA("UIPadding") then
+            child:Destroy()
+        end
+    end
+end
+
+local function pageHeading(text, detail)
+    local heading = label(pageHost, text, UDim2.new(1, 0, 0, 24), nil, 16, COLORS.text)
+    heading.Font = Enum.Font.GothamBold
+    if detail then
+        label(pageHost, detail, UDim2.new(1, 0, 0, 34), nil, 11, COLORS.muted)
+    end
+end
+
+local function currentHumanoid()
+    local character = LocalPlayer and LocalPlayer.Character
+    return character and character:FindFirstChildOfClass("Humanoid") or nil
+end
+
+local originalLighting = nil
+local function setFullbright(enabled)
+    if enabled then
+        if not originalLighting then
+            originalLighting = {
+                Brightness = Lighting.Brightness,
+                ClockTime = Lighting.ClockTime,
+                FogEnd = Lighting.FogEnd,
+                GlobalShadows = Lighting.GlobalShadows,
+                Ambient = Lighting.Ambient,
+                OutdoorAmbient = Lighting.OutdoorAmbient,
+            }
+        end
+        Lighting.Brightness = 3
+        Lighting.ClockTime = 14
+        Lighting.FogEnd = 100000
+        Lighting.GlobalShadows = false
+        Lighting.Ambient = Color3.fromRGB(180, 180, 180)
+        Lighting.OutdoorAmbient = Color3.fromRGB(180, 180, 180)
+    elseif originalLighting then
+        for property, value in pairs(originalLighting) do
+            pcall(function()
+                Lighting[property] = value
+      

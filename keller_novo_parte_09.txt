@@ -1,0 +1,103 @@
+      end)
+        end
+        originalLighting = nil
+    end
+end
+
+local espEnabled = false
+local espConnections = {}
+local espObjects = {}
+local function clearPlayerEsp(player)
+    local object = espObjects[player]
+    if object then
+        pcall(function() object:Destroy() end)
+        espObjects[player] = nil
+    end
+end
+local function addPlayerEsp(player)
+    if not espEnabled or player == LocalPlayer then
+        return
+    end
+    clearPlayerEsp(player)
+    local character = player.Character
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+    if not root then
+        return
+    end
+    local billboard = Instance.new("BillboardGui")
+    billboard.Name = "RoxoNameESP"
+    billboard.Adornee = root
+    billboard.AlwaysOnTop = true
+    billboard.Size = UDim2.new(0, 150, 0, 28)
+    billboard.StudsOffset = Vector3.new(0, 2.8, 0)
+    local nameText = Instance.new("TextLabel")
+    nameText.BackgroundTransparency = 1
+    nameText.Size = UDim2.new(1, 0, 1, 0)
+    nameText.Font = Enum.Font.GothamBold
+    nameText.Text = player.DisplayName .. " (" .. player.Name .. ")"
+    nameText.TextColor3 = Color3.fromRGB(220, 171, 255)
+    nameText.TextStrokeTransparency = 0.25
+    nameText.TextScaled = true
+    nameText.Parent = billboard
+    billboard.Parent = root
+    espObjects[player] = billboard
+end
+local function setEsp(enabled)
+    espEnabled = enabled
+    if enabled then
+        for _, player in ipairs(Players:GetPlayers()) do
+            addPlayerEsp(player)
+        end
+        espConnections[#espConnections + 1] = Players.PlayerAdded:Connect(function(player)
+            espConnections[#espConnections + 1] = player.CharacterAdded:Connect(function()
+                task.wait(0.5)
+                addPlayerEsp(player)
+            end)
+            task.wait(0.5)
+            addPlayerEsp(player)
+        end)
+        espConnections[#espConnections + 1] = Players.PlayerRemoving:Connect(function(player)
+            clearPlayerEsp(player)
+        end)
+        for _, player in ipairs(Players:GetPlayers()) do
+            espConnections[#espConnections + 1] = player.CharacterAdded:Connect(function()
+                task.wait(0.5)
+                addPlayerEsp(player)
+            end)
+        end
+    else
+        for _, connection in ipairs(espConnections) do
+            pcall(function() connection:Disconnect() end)
+        end
+        espConnections = {}
+        for player in pairs(espObjects) do
+            clearPlayerEsp(player)
+        end
+    end
+end
+
+local function openPage(pageName)
+    clearPage()
+    pageHost.CanvasPosition = Vector2.new(0, 0)
+    if pageName == "Início" then
+        pageHeading("Bem-vindo", "Hub independente com controles simples para celular.")
+        label(pageHost, "Visual inspirado em um hub roxo; não é o Poderoso original.\nUse as abas para ajustar o personagem e as opções visuais.", UDim2.new(1, 0, 0, 72), nil, 12, COLORS.muted)
+        button(pageHost, "Minimizar painel", 34, function()
+            minimized = true
+            window.Visible = false
+            reopenButton.Visible = true
+        end)
+        label(pageHost, "O Infinite Yield só inicia quando você toca no botão da aba.", UDim2.new(1, 0, 0, 42), nil, 11, COLORS.muted)
+    elseif pageName == "Player" then
+        pageHeading("Player", "Ajustes aplicados ao personagem atual.")
+        label(pageHost, "Velocidade", UDim2.new(1, 0, 0, 18), nil, 11, COLORS.muted)
+        local speedBox = textBox(pageHost, "Velocidade (padrão 16)", "16")
+        label(pageHost, "Pulo", UDim2.new(1, 0, 0, 18), nil, 11, COLORS.muted)
+        local jumpBox = textBox(pageHost, "Força do pulo (padrão 50)", "50")
+        button(pageHost, "Aplicar valores", 34, function()
+            local humanoid = currentHumanoid()
+            local speed = tonumber(speedBox.Text)
+            local jump = tonumber(jumpBox.Text)
+            if not humanoid or not speed or not jump then
+                setStatus("Informe números e esteja no jogo", false)
+           
