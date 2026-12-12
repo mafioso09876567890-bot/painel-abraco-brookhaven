@@ -1,0 +1,131 @@
+= Vector2.new(520, 430)}, window)
+local outline = make("UIStroke", {Thickness = 2, Color = COLORS.purple, Transparency = 0.08}, window)
+local outlineTween = TweenService:Create(
+    outline,
+    TweenInfo.new(2.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+    {Color = COLORS.pink}
+)
+outlineTween:Play()
+
+-- Aura suave em volta da janela; acompanha o arraste e some ao minimizar.
+for i = 1, 4 do
+    local spread = i * 3
+    local halo = make("Frame", {
+        Name = "AuraRoxa" .. i,
+        Position = UDim2.new(0, -spread, 0, -spread),
+        Size = UDim2.new(1, spread * 2, 1, spread * 2),
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        Active = false,
+        ZIndex = 1,
+    }, window)
+    round(halo, 12 + spread)
+    local glow = make("UIStroke", {
+        Color = Color3.fromRGB(157, 77, 255),
+        Thickness = 5,
+        Transparency = 0.70 + i * 0.055,
+    }, halo)
+    TweenService:Create(glow, TweenInfo.new(2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
+        Transparency = math.min(0.96, 0.79 + i * 0.035),
+        Color = Color3.fromRGB(205, 135, 255),
+    }):Play()
+end
+
+local topbar = make("Frame", {
+    Name = "Topbar",
+    ZIndex = 4,
+    Size = UDim2.new(1, 0, 0, 42),
+    BackgroundColor3 = COLORS.panel,
+    BorderSizePixel = 0,
+}, window)
+local gojoImage = make("ImageLabel", {
+    Name = "GojoArt",
+    Position = UDim2.new(0, 9, 0, 6),
+    Size = UDim2.new(0, 30, 0, 30),
+    BackgroundColor3 = COLORS.panel2,
+    BorderSizePixel = 0,
+    ScaleType = Enum.ScaleType.Crop,
+    Image = "",
+}, topbar)
+round(gojoImage, 8)
+local gojoFallback = make("TextLabel", {
+    Size = UDim2.new(1, 0, 1, 0),
+    BackgroundTransparency = 1,
+    Font = Enum.Font.GothamBold,
+    Text = "五",
+    TextColor3 = COLORS.pink,
+    TextSize = 19,
+}, gojoImage)
+local title = label(topbar, "KELLER HUB", UDim2.new(1, -94, 1, 0), UDim2.new(0, 47, 0, 0), 14, COLORS.text)
+title.Font = Enum.Font.GothamBold
+local minimizeButton = make("TextButton", {
+    Name = "Minimize",
+    AnchorPoint = Vector2.new(1, 0.5),
+    Position = UDim2.new(1, -8, 0.5, 0),
+    Size = UDim2.new(0, 30, 0, 28),
+    BackgroundColor3 = COLORS.panel2,
+    BorderSizePixel = 0,
+    Font = Enum.Font.GothamBold,
+    Text = "—",
+    TextColor3 = COLORS.text,
+    TextSize = 16,
+}, topbar)
+round(minimizeButton, 7)
+
+local sidebar = make("Frame", {
+    Name = "Tabs",
+    ZIndex = 4,
+    Position = UDim2.new(0, 8, 0, 50),
+    Size = UDim2.new(0, 68, 1, -60),
+    BackgroundTransparency = 1,
+}, window)
+make("UIListLayout", {
+    Padding = UDim.new(0, 6),
+    SortOrder = Enum.SortOrder.LayoutOrder,
+}, sidebar)
+
+-- Arte fixa atrás da área rolável; conteúdo e controles ficam acima dela.
+local pageArtwork = make("ImageLabel", {
+    Name = "PageArtwork",
+    Position = UDim2.new(0, 84, 0, 50),
+    Size = UDim2.new(1, -92, 1, -60),
+    BackgroundTransparency = 1,
+    BorderSizePixel = 0,
+    Image = "",
+    ImageTransparency = 0.20,
+    ScaleType = Enum.ScaleType.Crop,
+    ZIndex = 1,
+    Active = false,
+}, window)
+round(pageArtwork, 9)
+local pageShade = make("Frame", {
+    Name = "PageArtworkShade",
+    Position = UDim2.new(0, 84, 0, 50),
+    Size = UDim2.new(1, -92, 1, -60),
+    BackgroundColor3 = COLORS.background,
+    BackgroundTransparency = 0.66,
+    BorderSizePixel = 0,
+    ZIndex = 2,
+    Active = false,
+}, window)
+round(pageShade, 9)
+
+local pageHost = make("ScrollingFrame", {
+    Name = "Page",
+    Position = UDim2.new(0, 84, 0, 50),
+    Size = UDim2.new(1, -92, 1, -60),
+    BackgroundColor3 = COLORS.panel,
+    BackgroundTransparency = 0.45,
+    BorderSizePixel = 0,
+    ZIndex = 3,
+    CanvasSize = UDim2.new(0, 0, 0, 0),
+    AutomaticCanvasSize = Enum.AutomaticSize.Y,
+    ScrollBarThickness = 3,
+    ScrollBarImageColor3 = COLORS.purple,
+}, window)
+round(pageHost, 9)
+make("UIPadding", {
+    PaddingTop = UDim.new(0, 10),
+    PaddingBottom = UDim.new(0, 10),
+    PaddingLeft = UDim.new(0, 10),
+    PaddingRight = UDim.new(0, 10)

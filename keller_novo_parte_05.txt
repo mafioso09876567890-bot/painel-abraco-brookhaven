@@ -1,0 +1,114 @@
+,
+}, pageHost)
+local pageLayout = make("UIListLayout", {
+    Padding = UDim.new(0, 8),
+    SortOrder = Enum.SortOrder.LayoutOrder,
+}, pageHost)
+
+local status = label(window, "Pronto", UDim2.new(1, -92, 0, 15), UDim2.new(0, 84, 1, -19), 10, COLORS.muted)
+status.ZIndex = 4
+local function setStatus(text, good)
+    status.Text = tostring(text)
+    status.TextColor3 = good and COLORS.green or COLORS.muted
+end
+
+local minimized = false
+local reopenButton = make("TextButton", {
+    Name = "Reopen",
+    AnchorPoint = Vector2.new(0, 0.5),
+    Position = UDim2.new(0, 12, 0.5, 0),
+    Size = UDim2.new(0, 48, 0, 42),
+    BackgroundColor3 = COLORS.panel,
+    BorderSizePixel = 0,
+    Font = Enum.Font.GothamBold,
+    Text = "K",
+    TextColor3 = COLORS.text,
+    TextSize = 14,
+    Visible = false,
+}, screenGui)
+round(reopenButton, 12)
+make("UIStroke", {Thickness = 2, Color = COLORS.purple}, reopenButton)
+minimizeButton.Activated:Connect(function()
+    minimized = true
+    window.Visible = false
+    reopenButton.Visible = true
+end)
+reopenButton.Activated:Connect(function()
+    minimized = false
+    reopenButton.Visible = false
+    window.Visible = true
+end)
+
+-- Arraste pela barra superior; funciona com mouse e toque.
+local dragging = false
+local dragInput = nil
+local dragStart = nil
+local startPosition = nil
+topbar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragInput = input
+        dragStart = input.Position
+        startPosition = window.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+                dragInput = nil
+            end
+        end)
+    end
+end)
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (input == dragInput or input.UserInputType == Enum.UserInputType.MouseMovement) then
+        local delta = input.Position - dragStart
+        window.Position = UDim2.new(
+            startPosition.X.Scale, startPosition.X.Offset + delta.X,
+            startPosition.Y.Scale, startPosition.Y.Offset + delta.Y
+        )
+    end
+end)
+
+-- Leve movimento decorativo próprio no retrato do Gojo.
+local artTween = TweenService:Create(
+    gojoImage,
+    TweenInfo.new(1.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+    {Position = UDim2.new(0, 9, 0, 3), Rotation = 5}
+)
+artTween:Play()
+
+local function decodeBase64(data)
+    local alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+    local values = {}
+    for index = 1, #alphabet do
+        values[alphabet:sub(index, index)] = index - 1
+    end
+    data = data:gsub("%s", "")
+    local output = {}
+    local buffer = 0
+    local bitCount = 0
+    for index = 1, #data do
+        local char = data:sub(index, index)
+        if char == "=" then
+            break
+        end
+        local value = values[char]
+        if value ~= nil then
+            buffer = buffer * 64 + value
+            bitCount = bitCount + 6
+            if bitCount >= 8 then
+                bitCount = bitCount - 8
+                local byte = math.floor(buffer / (2 ^ bitCount)) % 256
+                output[#output + 1] = string.char(byte)
+                buffer = buffer % (2 ^ bitCount)
+            end
+        end
+    end
+    return table.concat(output)
+end
+
+-- Imagem do botao de abrir incorporada no rascunho; sem endereco publico.
+task.spawn(function()
+    local write = writefile
+    local asset = getcustomasset or getsynasset
+    if type(write) ~= "function" or type(asset) ~= "function" then return end
+    local data = [==[/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgFBgcGBQgHBgcJCAgJDBMMDAsLDBgREg4THBgdHRsYGxofIywlHyEqIRobJjQnKi4vMTIxHiU2OjYwOiwwMTD/2wBDAQgJCQwKDBcMDBcwIBsgMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDD/wAARCACQAJADASIAAhEBAxEB/8QAHAAAAgMBAQEBAAAAAAAAAAAABAUCBgcDAQgA/8QAPRAAAgECBAQEAwcCBAYDAAAAAQIDBBE
